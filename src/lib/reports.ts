@@ -1,6 +1,7 @@
 import type { BackupData } from "./backup";
 import { formatDate, startOfWeek, addDays, type DateStr } from "./dates";
 import type { DailyLog } from "./daily";
+import { OPPORTUNITY_STATUS } from "./opportunities";
 import type { Settings } from "./schema";
 import { activeSteps, countCompleted, habitSummary, prayerCounts, quranMet, upTo, withinScreenTarget, type Logs, type Pick, type Point } from "./stats";
 
@@ -120,16 +121,22 @@ export const measurePoints = (measure: Measure, periods: { key: string; label: s
     return { ...p, value, note };
   });
 
-/** Named things finished in the period, so a review isn't only numbers. */
+/** Named things finished in the period, earliest first, so a review isn't only numbers. */
 export function finished(data: BackupData, dates: DateStr[]): { label: string; items: string[] }[] {
-  const inside = (d: string | null) => d !== null && d >= dates[0]! && d <= dates.at(-1)!;
   const course = (id: string) => data.courses.find((c) => c.id === id)?.name;
+  const list = <T>(label: string, rows: T[], date: (row: T) => DateStr | null, text: (row: T) => string) => ({
+    label,
+    items: rows
+      .flatMap((row) => { const d = date(row); return d && d >= dates[0]! && d <= dates.at(-1)! ? [{ d, text: text(row) }] : []; })
+      .sort((x, y) => x.d.localeCompare(y.d) || x.text.localeCompare(y.text))
+      .map((item) => item.text),
+  });
   return [
-    { label: "Assessments scored", items: data.assessments.filter((a) => a.score !== null && a.maxScore && inside(a.date ?? a.dueDate)).map((a) => `${course(a.courseId) ? `${course(a.courseId)}: ` : ""}${a.title}, ${a.score}/${a.maxScore}`) },
-    { label: "Learning completed", items: data.learningItems.filter((i) => i.status === "completed" && inside(i.completedDate)).map((i) => i.title) },
-    { label: "Books completed", items: data.books.filter((b) => b.status === "completed" && inside(b.completedDate)).map((b) => b.title) },
-    { label: "Research milestones", items: data.researchTasks.filter((t) => t.done && t.kind !== "task" && inside(t.dueDate)).map((t) => t.title) },
-    { label: "Experiences completed", items: data.experiences.filter((e) => e.status === "completed" && inside(e.endDate)).map((e) => e.title) },
+    list("Assessments scored", data.assessments.filter((a) => a.score !== null && a.maxScore), (a) => a.date ?? a.dueDate, (a) => `${course(a.courseId) ? `${course(a.courseId)}: ` : ""}${a.title}, ${a.score}/${a.maxScore}`),
+    list("Learning completed", data.learningItems.filter((i) => i.status === "completed"), (i) => i.completedDate, (i) => i.title),
+    list("Books completed", data.books.filter((x) => x.status === "completed"), (x) => x.completedDate, (x) => x.title),
+    list("Research milestones", data.researchTasks.filter((t) => t.done && t.kind !== "task"), (t) => t.dueDate, (t) => t.title),
+    list("Experiences completed", data.experiences.filter((e) => e.status === "completed"), (e) => e.endDate, (e) => e.title),
   ].filter((group) => group.items.length);
 }
 
@@ -138,7 +145,8 @@ export function outcomes(data: BackupData, dates: DateStr[]): { applied: number;
   const rows = data.opportunities.filter((o) => o.appliedDate && o.appliedDate >= dates[0]! && o.appliedDate <= dates.at(-1)!);
   const counts = new Map<BackupData["opportunities"][number]["status"], number>();
   for (const o of rows) counts.set(o.status, (counts.get(o.status) ?? 0) + 1);
-  return { applied: rows.length, byStatus: [...counts] };
+  const stages = Object.keys(OPPORTUNITY_STATUS);
+  return { applied: rows.length, byStatus: [...counts].sort((a, b) => stages.indexOf(a[0]) - stages.indexOf(b[0])) };
 }
 
 export const reflections = (logs: Logs, dates: DateStr[]) =>

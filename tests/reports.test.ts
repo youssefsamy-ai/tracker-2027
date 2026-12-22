@@ -71,11 +71,12 @@ describe("reviews", () => {
   it("counts completions by date and says when one has no date", async () => {
     await createRecord("learningItems", { title: "Dated", status: "completed", completedDate: "2027-03-05" });
     await createRecord("learningItems", { title: "Undated", status: "completed" });
+    await createRecord("learningItems", { title: "Earlier", status: "completed", completedDate: "2027-03-02" });
     await createRecord("books", { title: "Book", status: "completed", completedDate: "2027-02-28" });
-    expect(await read("courses", march)).toEqual({ value: 1, note: "1 more without a completion date" });
+    expect(await read("courses", march)).toEqual({ value: 2, note: "1 more without a completion date" });
     expect((await read("books", march)).value).toBe(0);
     const { data } = await load();
-    expect(finished(data, march)).toEqual([{ label: "Learning completed", items: ["Dated"] }]);
+    expect(finished(data, march)).toEqual([{ label: "Learning completed", items: ["Earlier", "Dated"] }]);
   });
 
   it("words units naturally", () => {
@@ -86,7 +87,7 @@ describe("reviews", () => {
     await createRecord("opportunities", { name: "a", status: "accepted", appliedDate: "2027-03-02" });
     await createRecord("opportunities", { name: "b", status: "applied", appliedDate: "2027-03-03" });
     await createRecord("opportunities", { name: "c", status: "accepted" });
-    expect(outcomes((await load()).data, march)).toEqual({ applied: 2, byStatus: [["accepted", 1], ["applied", 1]] });
+    expect(outcomes((await load()).data, march)).toEqual({ applied: 2, byStatus: [["applied", 1], ["accepted", 1]] });
   });
 });
 

@@ -55,13 +55,17 @@ const EMPTY: Logs = new Map();
 export const useLogs = (): Logs =>
   useLiveQuery(async () => new Map((await db.dailyLogs.toArray()).map((log) => [log.date, log]))) ?? EMPTY;
 
-/** All rows of a table; empty while loading. */
+/** Ids are random, so without this a list would appear in an arbitrary order. */
+const inOrderAdded = async <T extends TableName>(name: T) =>
+  (await db.table<Rec<T>, string>(name).toArray()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+/** All rows of a table, oldest first; empty while loading. */
 export function useRows<T extends TableName>(name: T): Rec<T>[] {
-  return useLiveQuery(() => db.table<Rec<T>, string>(name).toArray(), [name]) ?? NO_ROWS;
+  return useLiveQuery(() => inOrderAdded(name), [name]) ?? NO_ROWS;
 }
 const NO_ROWS: never[] = [];
 
 /** Every table at once, for views that span sections. undefined while loading. */
 export const useAllRows = () =>
   useLiveQuery(async () =>
-    Object.fromEntries(await Promise.all(TABLES.map(async (name) => [name, await db.table(name).toArray()]))) as BackupData);
+    Object.fromEntries(await Promise.all(TABLES.map(async (name) => [name, await inOrderAdded(name)]))) as BackupData);
