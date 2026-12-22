@@ -3,9 +3,9 @@
 Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
 
 The automated tests cover dates in several time zones, validation, settings, backup round trips for
-every table, merge choices, undo, failed imports, damaged files, upgrades from versions 1 and 2, daily records,
-rates, weekly runs, pace, reading progress, dental dates, course grades, GPA estimates, opportunity views
-and what happens to linked records after a delete.
+every table, merge choices, undo, failed imports, damaged files, upgrades from earlier versions, daily records,
+rates, weekly runs, pace, reading progress, dental dates, course grades, GPA estimates, opportunity views,
+calendar entries, review totals, CSV exports and what happens to linked records after a delete.
 
 ## Check by hand (`npm run build`, then `npm run preview`)
 
@@ -30,3 +30,7 @@ has separate storage. Before the tracker year starts, set the year to the curren
 - [ ] Ticking Applied sets today's date, which can be edited, and never sets an outcome
 - [ ] Opportunity views, filters, sorting, archive and the deadline calendar work
 - [ ] Learning resources and sessions, experiences, applications, research projects, meetings and tasks can be added, edited and deleted
+- [ ] The calendar shows dates from every section in day, week and month views, and the filters and habit overlay work
+- [ ] Personal events can be added, edited and deleted, including events over several days
+- [ ] Weekly, monthly and yearly reviews match the records, and a period that hasn't started shows no totals
+- [ ] A CSV export opens correctly in a spreadsheet, including Arabic text

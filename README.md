@@ -3,7 +3,7 @@
 A private, local-first dashboard for one year of study, growth, worship, health and habits.
 There is no account, server, analytics or advertising.
 
-**Status:** phase 3 of 5. Every section works except Calendar & Reports, which says so in the app.
+**Status:** phase 4 of 5. Every section works. Publishing it is next.
 
 ## Run it
 
@@ -32,6 +32,14 @@ You need [Node.js](https://nodejs.org) 22.12 or newer.
 - The app ships without grade points. Enter AUC's official ones in Settings to get a GPA estimate.
 - If you enter an official GPA, tick "My official GPA already includes this course" on the courses it covers, so they aren't counted twice.
 
+## Calendar and reviews
+
+- The calendar reads dates from the section that owns them. Only personal events are added on the calendar itself.
+- Habit overlays are off until you choose one.
+- Reviews say what each number was measured from. Days without an entry and future days never count against you.
+- For weekly targets, a week counts in the month it ends in.
+- GPA, course percentages and opportunity outcomes are shown as they stand today, whichever period you open.
+
 ## Your data
 
 - Records are stored in IndexedDB, in one browser on one device. They **do not sync**.
@@ -53,6 +61,11 @@ Settings & Data → **Import backup**. The file is checked and summarised before
 
 An import either finishes completely or changes nothing, and the latest one can be undone.
 
+### Export to a spreadsheet
+
+Settings & Data → **Export CSV** saves one kind of record at a time. It can't be imported back. Blank means not recorded.
+Text that starts with `=`, `+`, `-` or `@` gets a leading apostrophe so a spreadsheet can't run it as a formula.
+
 ## How it's built
 
 Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
@@ -66,6 +79,9 @@ Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
 | `src/lib/stats.ts` | Every total, rate and trend |
 | `src/lib/grades.ts` | Course percentages and GPA estimates |
 | `src/lib/opportunities.ts` | Opportunity views, sorting and deadlines |
+| `src/lib/calendar.ts` | Collects calendar entries from every section |
+| `src/lib/reports.ts` | Every number in the reviews and their charts |
+| `src/lib/csv.ts` | Spreadsheet exports |
 | `src/components/record-form.tsx` | One add, edit and delete form for all record types |
 | `src/lib/dates.ts` | Time-zone-safe calendar dates |
 | `src/lib/sections.ts` | Navigation |

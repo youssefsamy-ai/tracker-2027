@@ -68,7 +68,10 @@ function PrayerBar({ status }: { status: "onTime" | "late" | "missed" | null }) 
   return <span className="mb-1.5 size-1 rounded-full bg-field" />;
 }
 
-function Counts({ counts }: { counts: PrayerCounts }) {
+/** A few entries in a long period shouldn't read as none. */
+const share = (count: number, total: number) => (!total ? "" : count > 0 && count / total < 0.005 ? "<1%" : `${Math.round((count / total) * 100)}%`);
+
+export function Counts({ counts }: { counts: PrayerCounts }) {
   const rows = [["On time", counts.onTime, "onTime"], ["Late", counts.late, "late"], ["Missed", counts.missed, "missed"], ["Not recorded", counts.unrecorded, null]] as const;
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
@@ -76,7 +79,7 @@ function Counts({ counts }: { counts: PrayerCounts }) {
         <div key={label}>
           <dt className="flex items-center gap-2 text-sm text-muted"><span aria-hidden className="grid h-4 w-2 place-items-center"><PrayerBar status={status} /></span>{label}</dt>
           <dd className="text-xl font-semibold tabular-nums">
-            {count} <span className="text-sm font-normal text-muted">{counts.total ? `${Math.round((count / counts.total) * 100)}%` : ""}</span>
+            {count} <span className="text-sm font-normal text-muted">{share(count, counts.total)}</span>
           </dd>
         </div>
       ))}

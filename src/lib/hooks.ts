@@ -4,7 +4,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState, useSyncExternalStore } from "react";
 import { clampDate, localDate, type DateStr } from "./dates";
 import { db, getSettings } from "./db";
-import type { Rec, Settings, TableName } from "./schema";
+import type { BackupData } from "./backup";
+import { TABLES, type Rec, type Settings, type TableName } from "./schema";
 import type { Logs } from "./stats";
 
 /** undefined while loading */
@@ -59,3 +60,8 @@ export function useRows<T extends TableName>(name: T): Rec<T>[] {
   return useLiveQuery(() => db.table<Rec<T>, string>(name).toArray(), [name]) ?? NO_ROWS;
 }
 const NO_ROWS: never[] = [];
+
+/** Every table at once, for views that span sections. undefined while loading. */
+export const useAllRows = () =>
+  useLiveQuery(async () =>
+    Object.fromEntries(await Promise.all(TABLES.map(async (name) => [name, await db.table(name).toArray()]))) as BackupData);

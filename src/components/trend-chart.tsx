@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DateStr, MonthStr } from "@/lib/dates";
+import { withUnit } from "@/lib/reports";
 import { trend, type Point, type Span } from "@/lib/stats";
 import { MonthNav } from "./ui";
 
@@ -13,11 +14,11 @@ function axisTop(max: number) {
   return [1, 2, 2.5, 5, 10].map((m) => m * step).find((top) => top >= max) ?? max;
 }
 
-function Bars({ points, unit, target }: { points: Point[]; unit: string; target: number | null }) {
+export function Bars({ points, unit, target = null }: { points: Point[]; unit: string; target?: number | null }) {
   const [active, setActive] = useState<string | null>(null);
   const top = axisTop(Math.max(1, target ?? 0, ...points.map((p) => p.value ?? 0)));
   const shown = points.find((p) => p.key === active);
-  const describe = (p: Point) => `${p.title}: ${p.value === null ? "not recorded" : `${number(p.value)} ${unit}`}`;
+  const describe = (p: Point) => `${p.title}: ${p.value === null ? "not recorded" : `${withUnit(p.value, unit)}${p.note ? ` (${p.note})` : ""}`}`;
   const every = points.length > 12 ? 5 : points.length > 6 ? 2 : 1;
   return (
     <div>
@@ -57,7 +58,7 @@ function Bars({ points, unit, target }: { points: Point[]; unit: string; target:
         <table className="w-full max-w-sm text-sm">
           <thead><tr className="border-b border-line text-left"><th className="py-1 font-semibold">Period</th><th className="text-right font-semibold">{unit}</th></tr></thead>
           <tbody>
-            {points.filter((p) => p.value !== null).map((p) => <tr key={p.key} className="border-b border-line"><td className="py-1">{p.title}</td><td className="text-right tabular-nums">{number(p.value!)}</td></tr>)}
+            {points.filter((p) => p.value !== null).map((p) => <tr key={p.key} className="border-b border-line"><td className="py-1">{p.title}{p.note && <span className="block text-muted">{p.note}</span>}</td><td className="text-right tabular-nums">{number(p.value!)}</td></tr>)}
             {points.every((p) => p.value === null) && <tr><td colSpan={2} className="py-1 text-muted">Nothing recorded in this period.</td></tr>}
           </tbody>
         </table>

@@ -17,13 +17,15 @@ it("upgrades a version 1 database without losing records", async () => {
   const stamps = { createdAt: phase1.createdAt, updatedAt: phase1.updatedAt };
   await old.table("settings").add(phase1);
   await old.table("runs").add({ id: "r", date: "2027-01-01", completed: true, ...stamps });
+  await old.table("learningItems").add({ id: "l", title: "x", ...stamps });
   await old.table("meta").bulkAdd([{ key: "lastBackupAt", value: "kept" }, { key: "undoImport", value: {} }]);
   old.close();
 
-  expect(await getSettings()).toMatchObject({ ...phase1, academic })
+  expect(await getSettings()).toMatchObject({ ...phase1, academic });
   // Phase 2 cards keep their place; the phase 3 ones are added.
   expect((await getSettings()).cards.map((c) => c.id).sort()).toEqual(DEFAULT_CARDS.map((c) => c.id).sort());
-  expect(db.verno).toBe(3);
+  expect(db.verno).toBe(4);
+  expect((await db.learningItems.get("l"))?.completedDate).toBeNull();
   expect(await db.runs.count()).toBe(1);
   expect([await getMeta("lastBackupAt"), await getMeta("undoImport")]).toEqual(["kept", null]);
 });

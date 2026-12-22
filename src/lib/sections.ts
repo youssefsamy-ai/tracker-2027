@@ -7,8 +7,6 @@ export type Section = {
   slug: string;
   label: string;
   icon: LucideIcon;
-  /** Present until the section is built. */
-  planned?: { phase: 4; summary: string };
 };
 
 export const SECTIONS: Section[] = [
@@ -23,7 +21,7 @@ export const SECTIONS: Section[] = [
   { slug: "islamic-practice", label: "Islamic Practice", icon: MoonStar },
   { slug: "finance", label: "Finance", icon: Banknote },
   { slug: "self-care", label: "Self-care", icon: Sparkles },
-  { slug: "calendar", label: "Calendar & Reports", icon: CalendarDays, planned: { phase: 4, summary: "Day, week and month views, with weekly, monthly and annual reviews." } },
+  { slug: "calendar", label: "Calendar & Reports", icon: CalendarDays },
   { slug: "settings", label: "Settings & Data", icon: Settings2 },
 ];
 

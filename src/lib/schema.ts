@@ -8,7 +8,7 @@ import { daysBetween } from "./dates";
  * Changing a shape? Bump SCHEMA_VERSION, add a Dexie version in db.ts and add the
  * matching step to `migrations` in backup.ts so older backups still import.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Plain wording for any rule without its own message. */
 z.config({
@@ -222,6 +222,7 @@ export const schemas = {
     url,
     startDate: optDate,
     targetDate: optDate,
+    completedDate: optDate,
     status: z.enum(["interested", "planned", "inProgress", "completed", "paused", "dropped"]).default("interested"),
     progress: percent,
     estimatedHours: optAmount,

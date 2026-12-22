@@ -78,7 +78,7 @@ export function totalsByDate<T extends { date: DateStr }>(rows: T[], value: (row
 }
 
 export type Span = "day" | "week" | "month";
-export type Point = { key: string; label: string; title: string; value: number | null };
+export type Point = { key: string; label: string; title: string; value: number | null; note?: string };
 
 /** Chart points. A period with nothing recorded is null, not zero. */
 export function trend(

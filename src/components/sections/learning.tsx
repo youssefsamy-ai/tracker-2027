@@ -8,6 +8,7 @@ import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-for
 import { TrendChart } from "@/components/trend-chart";
 import { Card, PageLoading, Progress } from "@/components/ui";
 import { formatDate, relativeDay } from "@/lib/dates";
+import { createRecord, updateRecord } from "@/lib/db";
 import { useDay, useRows, type Day } from "@/lib/hooks";
 import type { Rec } from "@/lib/schema";
 import { totalsByDate, weekDates } from "@/lib/stats";
@@ -34,7 +35,7 @@ const RANK = { high: 0, medium: 1, low: 2 };
 const joined = (parts: (string | null | false)[]) => parts.filter(Boolean).join(", ");
 const hoursText = (minutes: number) => `${(minutes / 60).toLocaleString("en-GB", { maximumFractionDigits: 1 })} hours`;
 
-function itemSpec(track: Track, opportunities: Rec<"opportunities">[]): FormSpec<"learningItems"> {
+function itemSpec(track: Track, opportunities: Rec<"opportunities">[], today: string): FormSpec<"learningItems"> {
   const fields: FormSpec<"learningItems">["fields"] = [
     { key: "title", label: "Course or resource", type: "text", required: true },
     { key: "topic", label: "Topic", type: "text", suggestions: TOPICS[track] },
@@ -45,6 +46,7 @@ function itemSpec(track: Track, opportunities: Rec<"opportunities">[]): FormSpec
     { key: "priority", label: "Priority", type: "select", emptyLabel: "Not set", options: PRIORITY, more: true },
     { key: "startDate", label: "Started", type: "date", more: true },
     { key: "targetDate", label: "Target completion", type: "date", more: true },
+    { key: "completedDate", label: "Completed on", type: "date", hint: "Left empty, today is used when the status is Completed.", more: true },
     { key: "estimatedHours", label: "Estimated hours", type: "number", hint: "Actual hours come from your learning sessions.", more: true },
     { key: "certificate", label: "Certificate earned", type: "checkbox", more: true },
     { key: "keySkills", label: track === "skills" ? "Key skills learned" : "Key concepts learned", type: "textarea", more: true },
@@ -62,6 +64,11 @@ function itemSpec(track: Track, opportunities: Rec<"opportunities">[]): FormSpec
     noun: "resource",
     deleteNote: "Its learning sessions are deleted too.",
     fields,
+    save: (id, values) => {
+      const v = values as Partial<Item>;
+      const next = { ...v, completedDate: v.status === "completed" ? (v.completedDate ?? today) : null };
+      return id ? updateRecord("learningItems", id, next) : createRecord("learningItems", next);
+    },
     check: (d) => ({ targetDate: d.startDate && d.targetDate && String(d.targetDate) < String(d.startDate) ? "This is before the start date" : undefined }),
   };
 }
@@ -88,7 +95,7 @@ export function LearningTracker({ track, day }: { track: Track; day: Day }) {
   const items = useRows("learningItems").filter((i) => i.track === track);
   const opportunities = useRows("opportunities");
   const sessions = useRows("learningSessions").filter((s) => items.some((i) => i.id === s.learningItemId));
-  const form = useRecordForm(itemSpec(track, opportunities));
+  const form = useRecordForm(itemSpec(track, opportunities, today));
   const session = useRecordForm(sessionSpec(items.filter((i) => !i.archived), today));
 
   const week = weekDates(today, settings.weekStart);
@@ -114,7 +121,7 @@ export function LearningTracker({ track, day }: { track: Track; day: Day }) {
               <RecordRow key={i.id} title={i.title} onEdit={() => form.edit(i)}
                 detail={
                   <>
-                    <p>{joined([i.provider, i.topic, STATUS[i.status], i.certificate && "certificate earned", i.targetDate && i.status !== "completed" && `target ${relativeDay(today, i.targetDate)}`])}</p>
+                    <p>{joined([i.provider, i.topic, STATUS[i.status], i.completedDate && formatDate(i.completedDate), i.certificate && "certificate earned", i.targetDate && i.status !== "completed" && `target ${relativeDay(today, i.targetDate)}`])}</p>
                     {(minutes > 0 || i.estimatedHours !== null) && <p>{hoursText(minutes)} recorded{i.estimatedHours !== null && ` of about ${i.estimatedHours}`}</p>}
                     {linked && <p>For {linked.name}</p>}
                     {i.url && <p><ExternalLink href={i.url}>Open resource</ExternalLink></p>}

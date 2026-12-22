@@ -55,6 +55,14 @@ db.version(3).upgrade(async (tx) => {
   await tx.table("meta").delete("undoImport");
 });
 
+// Version 4 records when a learning resource was completed, so reviews can count it. Old ones stay undated.
+db.version(4).upgrade(async (tx) => {
+  await tx.table("learningItems").toCollection().modify((item: Record<string, unknown>) => {
+    item.completedDate ??= null;
+  });
+  await tx.table("meta").delete("undoImport");
+});
+
 type Managed = "id" | "createdAt" | "updatedAt";
 export type NewRecord<T extends TableName> = Partial<Omit<Rec<T>, Managed>> & { id?: string };
 
