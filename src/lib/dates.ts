@@ -49,3 +49,32 @@ export function yearStatus(today: DateStr, year: number): YearStatus {
   if (today > last) return { phase: "after", total };
   return { phase: "during", dayNumber: daysBetween(first, today) + 1, total };
 }
+
+/** "YYYY-MM" */
+export type MonthStr = string;
+
+export const monthOf = (date: DateStr): MonthStr => date.slice(0, 7);
+
+export function dateRange(from: DateStr, to: DateStr): DateStr[] {
+  return Array.from({ length: Math.max(0, daysBetween(from, to) + 1) }, (_, i) => addDays(from, i));
+}
+
+export function monthDates(month: MonthStr): DateStr[] {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return dateRange(`${month}-01`, `${month}-${daysInMonth(y, m)}`);
+}
+
+export const yearMonths = (year: number): MonthStr[] =>
+  Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+
+/** 30 November plus 3 months is 28 February: the day never spills into the next month. */
+export function addMonths(date: DateStr, months: number): DateStr {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const index = y * 12 + (m - 1) + months;
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(Math.min(d, daysInMonth(year, month)))}`;
+}
+
+export const clampDate = (date: DateStr, min: DateStr, max: DateStr) => (date < min ? min : date > max ? max : date);

@@ -27,7 +27,9 @@ const dataSchema = z.strictObject(
  * Upgrades old backups one version at a time: migrations[1] turns version 1 data into
  * version 2, and so on. Keep every step forever.
  */
-const migrations: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+const migrations: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (data) => data, // Only adds settings.cards, which the schema fills with its default.
+};
 
 const allTables = () => TABLES.map((name) => db.table<AnyRecord, string>(name));
 

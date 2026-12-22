@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useSettings } from "@/lib/hooks";
+import { clearError, useErrorMessage } from "@/lib/notify";
 import { hrefOf, SECTIONS, type Section } from "@/lib/sections";
 import { ServiceWorker } from "./service-worker";
 
@@ -59,6 +60,7 @@ function ThemeSync({ theme }: { theme: "system" | "light" | "dark" | undefined }
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const settings = useSettings();
+  const errorMessage = useErrorMessage();
   const isActive = useIsActive();
   const menu = useRef<HTMLDialogElement>(null);
   const name = settings?.appName ?? "2027";
@@ -115,6 +117,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label="All sections"><NavLinks onNavigate={() => menu.current?.close()} /></nav>
         </div>
       </dialog>
+      {errorMessage && (
+        <div role="alert" className="fixed inset-x-4 bottom-20 z-20 mx-auto flex max-w-md items-center justify-between gap-4 rounded-xl border border-danger bg-surface p-3 pl-4 text-danger shadow-lg lg:bottom-6">
+          {errorMessage}
+          <button className="btn" onClick={clearError}>Dismiss</button>
+        </div>
+      )}
       <ServiceWorker />
     </>
   );

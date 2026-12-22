@@ -5,7 +5,7 @@ import path from "node:path";
 
 const out = path.resolve("out");
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const port = Number(process.env.PORT) || 4173;
+const port = Number(process.argv[2] ?? process.env.PORT) || 4173;
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",

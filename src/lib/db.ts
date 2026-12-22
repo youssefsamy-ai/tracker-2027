@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import { schemas, settingsSchema, type Rec, type Settings, type TableName } from "./schema";
+import { DEFAULT_CARDS, schemas, settingsSchema, type Rec, type Settings, type TableName } from "./schema";
 
 /** Facts about this browser only. Never exported. */
 type Meta = { key: string; value: unknown };
@@ -30,6 +30,14 @@ db.version(1).stores({
   dentalAppointments: "id, date",
   calendarEvents: "id, date",
   meta: "key",
+});
+
+// Version 2 adds the Overview card layout. An older undo snapshot no longer fits, so it goes.
+db.version(2).upgrade(async (tx) => {
+  await tx.table("settings").toCollection().modify((s: Partial<Settings>) => {
+    s.cards ??= DEFAULT_CARDS;
+  });
+  await tx.table("meta").delete("undoImport");
 });
 
 type Managed = "id" | "createdAt" | "updatedAt";

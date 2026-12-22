@@ -8,7 +8,7 @@ import { daysBetween } from "./dates";
  * Changing a shape? Bump SCHEMA_VERSION, add a Dexie version in db.ts and add the
  * matching step to `migrations` in backup.ts so older backups still import.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const id = z.string().min(1).max(100);
 const date = z.iso.date("Enter a valid date");
@@ -41,6 +41,26 @@ export const DEFAULT_SELF_CARE = [
   { id: "teeth-morning", label: "Brushed teeth (morning)", archived: false },
   { id: "teeth-night", label: "Brushed teeth (night)", archived: false },
 ];
+
+/** Overview cards in their default order. Ids are stored, so never rename one. */
+export const CARDS = {
+  fitness: "This week's fitness",
+  reading: "Reading",
+  screen: "Screen time",
+  dental: "Dental cleaning",
+  month: "This month",
+  year: "Year map",
+  setup: "Setup and backup",
+} as const;
+export type CardId = keyof typeof CARDS;
+export const DEFAULT_CARDS = Object.keys(CARDS).map((cardId) => ({ id: cardId, visible: true }));
+
+/** Saved order first, then any cards added to the app since. */
+export function orderedCards(saved: { id: string; visible: boolean }[]) {
+  const known = saved.filter((c): c is { id: CardId; visible: boolean } => c.id in CARDS);
+  const added = (Object.keys(CARDS) as CardId[]).filter((cardId) => !known.some((c) => c.id === cardId));
+  return [...known, ...added.map((cardId) => ({ id: cardId, visible: true }))];
+}
 
 const positiveTarget = z.number("Enter a number").positive("Enter a number above zero");
 
@@ -78,6 +98,7 @@ export const settingsSchema = z
       .array(z.strictObject({ id, label: z.string().trim().min(1, "Every step needs a name").max(80), archived: z.boolean() }))
       .refine((steps) => new Set(steps.map((s) => s.id)).size === steps.length, "Each step must be unique")
       .default(DEFAULT_SELF_CARE),
+    cards: z.array(z.strictObject({ id, visible: z.boolean() })).default(DEFAULT_CARDS),
   })
   .superRefine((s, ctx) => {
     const fail = (path: "ramadanStart" | "ramadanEnd", message: string) =>

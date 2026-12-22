@@ -1,10 +1,10 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { saveSettings } from "@/lib/db";
 import { useSettings } from "@/lib/hooks";
-import { settingsSchema, type Settings } from "@/lib/schema";
+import { CARDS, orderedCards, settingsSchema, type Settings } from "@/lib/schema";
 
 /** While typing, any field may be empty. The schema decides what can be saved. */
 type Draft = { [K in keyof Settings]: Settings[K] | null };
@@ -119,6 +119,12 @@ function SettingsForm({ initial, onStatus }: { initial: Settings; onStatus: (tex
 
   const scale = draft.gradeScale ?? [];
   const steps = draft.selfCareSteps ?? [];
+  const cards = orderedCards(draft.cards ?? []);
+  const moveCard = (from: number, to: number) => {
+    const next = [...cards];
+    next.splice(to, 0, ...next.splice(from, 1));
+    set("cards", next);
+  };
   const grid = "grid gap-4 sm:grid-cols-2";
 
   return (
@@ -141,6 +147,21 @@ function SettingsForm({ initial, onStatus }: { initial: Settings; onStatus: (tex
           ))}
           {numberField("year", "Tracker year", "Views and summaries cover this year only.")}
         </div>
+      </Group>
+
+      <Group title="Overview cards" note="Your daily check-in always comes first. Choose what appears below it, and in what order.">
+        <ul>
+          {cards.map((card, i) => (
+            <li key={card.id} className="flex items-center gap-2 border-b border-line py-1 last:border-b-0">
+              <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3">
+                <input type="checkbox" className="size-5 accent-accent" checked={card.visible} onChange={(e) => set("cards", cards.map((c, j) => (j === i ? { ...c, visible: e.target.checked } : c)))} />
+                {CARDS[card.id]}
+              </label>
+              <button type="button" className="btn px-3" aria-label={`Move ${CARDS[card.id]} up`} disabled={i === 0} onClick={() => moveCard(i, i - 1)}><ArrowUp size={18} aria-hidden /></button>
+              <button type="button" className="btn px-3" aria-label={`Move ${CARDS[card.id]} down`} disabled={i === cards.length - 1} onClick={() => moveCard(i, i + 1)}><ArrowDown size={18} aria-hidden /></button>
+            </li>
+          ))}
+        </ul>
       </Group>
 
       <Group title="Targets" note="Leave a target empty if you haven't decided. Empty targets never count against you.">

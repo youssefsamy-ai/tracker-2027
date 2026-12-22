@@ -3,8 +3,8 @@
 A private, local-first dashboard for one year of study, growth, worship, health and habits.
 There is no account, server, analytics or advertising.
 
-**Status:** phase 1 of 5, the foundation. Navigation, settings, themes, storage and backups work.
-Sections that aren't built yet say so in the app.
+**Status:** phase 2 of 5. The daily check-in, Islamic Practice, Mental Well-being, Fitness, Finance
+and Self-care sections work, along with settings and backups. Sections that aren't built yet say so in the app.
 
 ## Run it
 
@@ -18,6 +18,14 @@ You need [Node.js](https://nodejs.org) 22.12 or newer.
 | `npm run preview` | Serves that build at http://localhost:4173 |
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks types and code style |
+
+## How tracking works
+
+- **One record per day.** The Overview check-in and every section edit the same daily record, so nothing is entered twice.
+- **Tap to choose, tap again to clear.** A cleared or empty entry is "not recorded", never "missed" or "not done".
+- **Rates use recorded entries only** and show the count beside them. Future days are never counted.
+- **Reading entries move a book's current page.** A book counts as completed only when you confirm it.
+- Daily entries open on 1 January of the tracker year, which you can change in Settings.
 
 ## Your data
 
@@ -49,6 +57,9 @@ Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
 | `src/lib/schema.ts` | Every record type, its validation and its defaults |
 | `src/lib/db.ts` | Database tables and validated writes |
 | `src/lib/backup.ts` | Export, import, undo and version upgrades |
+| `src/lib/daily.ts` | Changes to daily records and reading entries |
+| `src/lib/stats.ts` | Every total, rate and trend |
+| `src/components/record-form.tsx` | One add, edit and delete form for all record types |
 | `src/lib/dates.ts` | Time-zone-safe calendar dates |
 | `src/lib/sections.ts` | Navigation |
 

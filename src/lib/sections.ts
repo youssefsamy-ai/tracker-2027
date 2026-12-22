@@ -8,7 +8,7 @@ export type Section = {
   label: string;
   icon: LucideIcon;
   /** Present until the section is built. */
-  planned?: { phase: 2 | 3 | 4; summary: string };
+  planned?: { phase: 3 | 4; summary: string };
 };
 
 export const SECTIONS: Section[] = [
@@ -18,11 +18,11 @@ export const SECTIONS: Section[] = [
   { slug: "opportunities", label: "Opportunities", icon: BriefcaseBusiness, planned: { phase: 3, summary: "Fellowships, internships and competitions, with deadlines and application status." } },
   { slug: "experience", label: "Experience Log", icon: Trophy, planned: { phase: 3, summary: "Applications and participation on a timeline, with résumé-ready summaries." } },
   { slug: "research", label: "Research", icon: FlaskConical, planned: { phase: 3, summary: "Topics, papers, meetings, tasks and your next action." } },
-  { slug: "well-being", label: "Mental Well-being", icon: Brain, planned: { phase: 2, summary: "Screen time against your own target, and your reading library." } },
-  { slug: "fitness", label: "Fitness", icon: Dumbbell, planned: { phase: 2, summary: "Gym sessions, weekly runs and creatine." } },
-  { slug: "islamic-practice", label: "Islamic Practice", icon: MoonStar, planned: { phase: 2, summary: "Five daily prayers, Quran reading, and Taraweeh during Ramadan." } },
-  { slug: "finance", label: "Finance", icon: Banknote, planned: { phase: 2, summary: "A daily check that you recorded your transactions, plus investing study." } },
-  { slug: "self-care", label: "Self-care", icon: Sparkles, planned: { phase: 2, summary: "Daily routines and dental cleaning reminders." } },
+  { slug: "well-being", label: "Mental Well-being", icon: Brain },
+  { slug: "fitness", label: "Fitness", icon: Dumbbell },
+  { slug: "islamic-practice", label: "Islamic Practice", icon: MoonStar },
+  { slug: "finance", label: "Finance", icon: Banknote },
+  { slug: "self-care", label: "Self-care", icon: Sparkles },
   { slug: "calendar", label: "Calendar & Reports", icon: CalendarDays, planned: { phase: 4, summary: "Day, week and month views, with weekly, monthly and annual reviews." } },
   { slug: "settings", label: "Settings & Data", icon: Settings2 },
 ];
