@@ -1,0 +1,27 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+
+# secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# personal tracker data: never commit exports or backups
+/data/
+/backups/
+/exports/
+*backup*.json
+*.csv
+*.sqlite
+*.db
+
+# personal project brief and local tool settings
+CLAUDE.md
+.claude/
