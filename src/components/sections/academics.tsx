@@ -249,7 +249,7 @@ function StudyPlan({ day, courses, tasks, assessments }: { day: Day; courses: Co
       {!shown.length && <p className="py-2 text-muted">Nothing here. Change the filters, or add a study item.</p>}
       <div className="mt-5 border-t border-line pt-4">
         {settings.studyWeeklyHours ? <Progress label="Studied this week" value={hours} max={settings.studyWeeklyHours} text={`${number(hours)} of ${number(settings.studyWeeklyHours)} hours`} /> : (
-          <p className="flex justify-between gap-4"><span>Studied this week <Link href="/settings/#studyWeeklyHours" className="text-sm text-muted underline underline-offset-4">Set a weekly target</Link></span><span className="font-medium">{number(hours)} hours</span></p>
+          <p className="flex justify-between gap-4"><span>Studied this week <Link href="/settings/#studyWeeklyHours" className="text-sm text-muted link">Set a weekly target</Link></span><span className="font-medium">{number(hours)} hours</span></p>
         )}
       </div>
       {taskForm.form}{assessmentForm.form}
@@ -277,7 +277,7 @@ function Gpa({ settings, courses }: { settings: Settings; courses: Course[] }) {
             </div>
           )}
           <ul className="mt-3 space-y-1 text-sm">{estimate.problems.map((p) => <li key={p}>{p}</li>)}</ul>
-          {!settings.gradeScale.length && <p className="mt-2 text-sm"><Link href="/settings/#gradeScale" className="underline underline-offset-4">Enter grade points</Link></p>}
+          {!settings.gradeScale.length && <p className="mt-2 text-sm"><Link href="/settings/#gradeScale" className="link">Enter grade points</Link></p>}
         </div>
       </div>
       <h3 className="mt-6 mb-1 font-medium">Semester history</h3>
@@ -360,7 +360,7 @@ export function AcademicPriorities({ day }: { day: Day }) {
         {next.map((w) => <li key={w.key} className="flex justify-between gap-4"><span className="min-w-0 break-words">{w.title}</span><span className="shrink-0 text-muted">{w.date ? relativeDay(day.today, w.date) : "No date"}</span></li>)}
       </ul>
       {!next.length && <p className="text-muted">No upcoming work.</p>}
-      <p className="mt-3"><Link href="/academics/" className="underline underline-offset-4">Open Academics</Link></p>
+      <p className="mt-3"><Link href="/academics/" className="link">Open Academics</Link></p>
     </div>
   );
 }

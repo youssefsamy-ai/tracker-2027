@@ -213,7 +213,7 @@ export function UpcomingOpportunities({ day }: { day: Day }) {
     <div>
       <ul className="space-y-2">{next.map((o) => <li key={o.id} className="flex justify-between gap-4"><span className="min-w-0 break-words">{o.name}</span><span className="shrink-0 text-muted">{deadlineText(o, day.today)}</span></li>)}</ul>
       {!next.length && <p className="text-muted">No upcoming deadlines.</p>}
-      <p className="mt-3"><Link href="/opportunities/" className="underline underline-offset-4">Open Opportunities</Link></p>
+      <p className="mt-3"><Link href="/opportunities/" className="link">Open Opportunities</Link></p>
     </div>
   );
 }

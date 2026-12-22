@@ -21,7 +21,7 @@
   --ink: #e4edef;
   --muted: #9fb3ba;
   --line: #2c4048;
-  --field: #6f878f;
+  --field: #758d95;
   --accent: #6cc7cd;
   --accent-ink: #08252a;
   --accent-soft: #1d3f45;
@@ -54,6 +54,8 @@
 }
 
 @layer components {
+  /* Stands alone, so it needs a comfortable tap area. */
+  .link { @apply inline-block py-1.5 underline underline-offset-4; }
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-field px-4 py-2 font-medium hover:bg-accent-soft disabled:opacity-60; }
   .btn-primary { @apply border-accent bg-accent text-accent-ink hover:bg-accent hover:opacity-90; }
   .btn-danger { @apply border-danger text-danger; }

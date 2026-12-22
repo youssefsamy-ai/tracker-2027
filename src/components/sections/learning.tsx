@@ -139,7 +139,7 @@ export function LearningTracker({ track, day }: { track: Track; day: Day }) {
       </Card>
       <Card title="Learning hours" action={<button className="btn" disabled={!live.length} onClick={() => session.add({ date: today, learningItemId: (live.find((i) => i.status === "inProgress") ?? live[0])?.id })}><Plus size={18} aria-hidden /> Log session</button>}>
         {target ? <Progress label="This week" value={weekMinutes / 60} max={target} text={`${hoursText(weekMinutes)} of ${target}`} /> : (
-          <p>{hoursText(weekMinutes)} this week {track === "skills" && <Link href="/settings/#learningWeeklyHours" className="text-sm text-muted underline underline-offset-4">Set a weekly target</Link>}</p>
+          <p>{hoursText(weekMinutes)} this week {track === "skills" && <Link href="/settings/#learningWeeklyHours" className="text-sm text-muted link">Set a weekly target</Link>}</p>
         )}
         {sessions.length > 0 && (
           <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-2">

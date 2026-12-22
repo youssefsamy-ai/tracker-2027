@@ -106,7 +106,7 @@ export function CurrentBooks({ day }: { day: Day }) {
     <div className="space-y-5">
       <Progress label={`Books completed in ${formatDate(day.date, { month: "long" })}`} value={done} max={day.settings.booksMonthlyTarget} />
       {reading.map((b) => <BookProgress key={b.id} book={b} />)}
-      {!reading.length && <p className="text-muted">No book marked as reading. <Link href="/well-being/" className="text-ink underline underline-offset-4">Open your library</Link></p>}
+      {!reading.length && <p className="text-muted">No book marked as reading. <Link href="/well-being/" className="text-ink link">Open your library</Link></p>}
     </div>
   );
 }

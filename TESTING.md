@@ -13,7 +13,7 @@ To keep test entries away from real ones, run `node scripts/serve.mjs 4174` inst
 has separate storage. Before the tracker year starts, set the year to the current one there.
 
 - [ ] Every section opens from the sidebar, and from **More** at phone width
-- [ ] Tab reaches every control, focus is visible, and Escape closes dialogs
+- [ ] Tab reaches every control, focus is visible, Escape closes dialogs, and focus returns to the button that opened them
 - [ ] Settings save, survive a reload and a browser restart, and show errors beside invalid fields
 - [ ] Light, dark and device themes work
 - [ ] Export, delete all data, then import: everything returns

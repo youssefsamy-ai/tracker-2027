@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRecord, deleteRecord, updateRecord, type NewRecord } from "@/lib/db";
 import { errorText } from "@/lib/notify";
@@ -54,7 +54,8 @@ export function RecordForm<T extends TableName>({ spec, record, initial, onClose
   const uid = useId();
   const dirty = JSON.stringify(draft) !== original;
 
-  useEffect(() => {
+  // A layout effect closes it before it leaves the page, which returns focus to the button that opened it.
+  useLayoutEffect(() => {
     const element = dialog.current;
     element?.showModal();
     return () => element?.close();
@@ -194,7 +195,11 @@ export function RecordForm<T extends TableName>({ spec, record, initial, onClose
         </div>
       </form>
       {asking === "delete" && record && (
-        <ConfirmDialog title={`Delete this ${spec.noun}?`} confirmLabel="Delete" busy={busy} onCancel={() => setAsking(null)} onConfirm={() => void run(() => (spec.remove ?? ((id) => deleteRecord(spec.table, id)))(record.id))}>
+        <ConfirmDialog title={`Delete this ${spec.noun}?`} confirmLabel="Delete" busy={busy} onCancel={() => setAsking(null)} onConfirm={() => void run(async () => {
+            await (spec.remove ?? ((id) => deleteRecord(spec.table, id)))(record.id);
+            // The button that opened this is about to disappear with its record.
+            requestAnimationFrame(() => document.getElementById("main")?.focus({ preventScroll: true }));
+          })}>
           <p>{spec.deleteNote ? `${spec.deleteNote} ` : ""}This can&apos;t be undone.</p>
         </ConfirmDialog>
       )}

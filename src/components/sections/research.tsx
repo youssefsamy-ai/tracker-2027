@@ -198,7 +198,7 @@ export function ResearchNext({ day }: { day: Day }) {
   return (
     <div>
       <NextActions projects={useRows("researchProjects")} today={day.today} />
-      <p className="mt-3"><Link href="/research/" className="underline underline-offset-4">Open Research</Link></p>
+      <p className="mt-3"><Link href="/research/" className="link">Open Research</Link></p>
     </div>
   );
 }

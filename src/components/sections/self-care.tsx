@@ -75,7 +75,7 @@ function SelfCareContent({ day }: { day: Day }) {
       {!day.open ? <NotStarted year={settings.year} /> : (
         <Card title={formatDate(date, { weekday: "long", day: "numeric", month: "long" })} action={<DayNav day={day} />}>
           <SelfCareRows day={day} logs={logs} />
-          <p className="pt-3 text-sm"><Link href="/settings/#selfCareSteps" className="underline underline-offset-4">Change these steps</Link></p>
+          <p className="pt-3 text-sm"><Link href="/settings/#selfCareSteps" className="link">Change these steps</Link></p>
         </Card>
       )}
       <Card title="Month" action={<MonthNav month={month} setMonth={setMonth} year={settings.year} />}>

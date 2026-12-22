@@ -92,7 +92,7 @@ export function WeekFitness({ day }: { day: Day }) {
     <div className="space-y-5">
       <Progress label="Runs" value={runs} max={settings.runWeeklyTarget} text={`${runs}/${settings.runWeeklyTarget}`} />
       {settings.gymWeeklyTarget ? <Progress label="Gym sessions" value={gym} max={settings.gymWeeklyTarget} text={`${gym}/${settings.gymWeeklyTarget}`} /> : (
-        <p className="flex justify-between gap-4"><span>Gym sessions <Link href="/settings/#gymWeeklyTarget" className="text-sm text-muted underline underline-offset-4">Set a weekly target</Link></span><span className="font-medium">{gym}</span></p>
+        <p className="flex justify-between gap-4"><span>Gym sessions <Link href="/settings/#gymWeeklyTarget" className="text-sm text-muted link">Set a weekly target</Link></span><span className="font-medium">{gym}</span></p>
       )}
       <p className="text-sm text-muted">{formatDate(week[0]!, { day: "numeric", month: "short" })} to {formatDate(week[6]!, { day: "numeric", month: "short" })}</p>
     </div>

@@ -94,7 +94,7 @@ function ScreenWeek({ day, logs }: { day: Day; logs: Logs }) {
       <p className="mt-1 text-muted">
         {average !== null && `Average of ${plural(minutes.length, "recorded day")} this week. `}
         {settings.screenTimeTarget === null
-          ? <Link href="/settings/#screenTimeTarget" className="underline underline-offset-4">Set a daily target</Link>
+          ? <Link href="/settings/#screenTimeTarget" className="link">Set a daily target</Link>
           : `Your target is ${settings.screenTimeTarget} minutes.`}
       </p>
     </div>
@@ -114,7 +114,7 @@ function Setup({ settings }: { settings: Settings }) {
     <div>
       <p className="mb-3">
         {lastBackup ? `Last backup exported on ${formatDate(localDate(new Date(lastBackup)))}.` : "You haven't exported a backup from this browser yet."}{" "}
-        <Link href="/settings/#data" className="underline underline-offset-4">Go to backups</Link>
+        <Link href="/settings/#data" className="link">Go to backups</Link>
       </p>
       {unset.length > 0 && <h3 className="font-medium">Still to set, whenever you&apos;re ready</h3>}
       <ul className="divide-y divide-line">

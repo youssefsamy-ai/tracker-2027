@@ -3,8 +3,6 @@
 A private, local-first dashboard for one year of study, growth, worship, health and habits.
 There is no account, server, analytics or advertising.
 
-**Status:** phase 4 of 5. Every section works. Publishing it is next.
-
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
@@ -88,8 +86,37 @@ Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
 
 To change a stored shape, bump `SCHEMA_VERSION`, add a Dexie version in `db.ts` and add a step to `migrations` in `backup.ts`.
 
-## Deployment
+## Publish
 
-Planned for phase 5 on GitHub Pages. Set `NEXT_PUBLIC_BASE_PATH=/<repository>` when building for a project site.
+`.github/workflows/publish.yml` checks, builds and publishes every push to `main` on GitHub Pages. It works out the site's
+address by itself, and a failed check stops the update, so the live site keeps its last good version.
+
+First time only:
+
+1. Create an empty GitHub repository, without a README, licence or .gitignore.
+2. In its **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. Connect this folder and push:
+
+   ```
+   git remote add origin https://github.com/<account>/<repository>.git
+   git push -u origin main
+   ```
+
+If the first run fails at `configure-pages`, step 2 was missed. Set it, then choose **Re-run all jobs** in the **Actions** tab.
+
+### Update the site
+
+```
+git add -A
+git status
+git commit -m "Describe the change"
+git push
+```
+
+Read the `git status` list before committing: it should never include a backup, a CSV file or `CLAUDE.md`.
+The site updates in a few minutes. Open tabs then offer **Update now**, and your records stay in place.
+
+**Before changing the site's address** (a new repository name, account or custom domain), export a backup.
+A new account or domain starts with empty storage, so import the backup there.
 
 See [TESTING.md](TESTING.md) for the test checklist.

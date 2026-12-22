@@ -151,7 +151,7 @@ function Standing({ day, data, dates }: { day: Day; data: BackupData; dates: Dat
             return <div key={c.id}>{line(c.name, c.finalGrade ? `Final ${c.finalGrade}` : grade !== null ? `${number(grade)}% so far` : c.currentGrade ? `Current ${c.currentGrade}` : "No scores")}</div>;
           })}
         </dl>
-        <p className="mt-3 text-sm text-muted">Percentages and the estimated GPA come from what you entered, not from AUC. <Link href="/academics/" className="text-ink underline underline-offset-4">Open Academics</Link></p>
+        <p className="mt-3 text-sm text-muted">Percentages and the estimated GPA come from what you entered, not from AUC. <Link href="/academics/" className="text-ink link">Open Academics</Link></p>
       </Card>
       <Card title="Opportunity outcomes">
         {applied ? (
