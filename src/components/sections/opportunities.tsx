@@ -25,13 +25,14 @@ const spec = (today: DateStr): FormSpec<"opportunities"> => ({
   noun: "opportunity",
   deleteNote: "Linked experience and learning records stay, without the link.",
   check: (d) => ({
-    deadline: d.deadlineKind === "date" && !d.deadline ? "Add the date, or choose a different deadline type" : undefined,
     interviewDates: ((d.interviewDates as string[] | undefined) ?? []).some((date) => !date) ? "Fill in or remove the empty date" : undefined,
   }),
   save: (id, values) => {
     const v = values as Partial<Opportunity>;
     const next: Partial<Opportunity> = {
       ...v,
+      // Only the name is required, so a fixed date left empty is simply not known yet.
+      deadlineKind: v.deadlineKind === "date" && !v.deadline ? "unknown" : v.deadlineKind,
       deadline: v.deadlineKind === "date" ? v.deadline : null,
       appliedDate: v.appliedDate ?? (v.status === "applied" ? today : null),
     };
