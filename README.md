@@ -1,6 +1,6 @@
-# 2027 Personal Tracker
+# 2027 | My Year of Growth
 
-A private, local-first dashboard for one year of study, growth, worship, health and habits.
+A private, local-first vision board and life planner for one year of study, growth, worship, health and habits.
 There is no account, server, analytics or advertising.
 
 ## Run it
@@ -16,12 +16,22 @@ You need [Node.js](https://nodejs.org) 22.12 or newer.
 | `npm test` | Runs the tests |
 | `npm run typecheck` / `npm run lint` | Checks types and code style |
 
+## Finding your way
+
+- **Home:** a wheel with the seven parts of life. Each opens its own section and shows how far its goals have come.
+- **My 2027:** the year in numbers, the 52 weeks, habits, life balance, goals and what's next.
+- **My day:** the day's plan, journal and every habit. Any day of the year can be planned ahead.
+- **Goals:** each goal with its steps. A step can be sent to My day.
+- **Reviews:** written answers beside the week's, month's or year's numbers.
+
 ## How tracking works
 
-- **One record per day.** The Overview check-in and every section edit the same daily record, so nothing is entered twice.
+- **One record per day.** My day and every section edit the same daily record, so nothing is entered twice.
 - **Tap to choose, tap again to clear.** A cleared or empty entry is "not recorded", never "missed" or "not done".
 - **Rates use recorded entries only** and show the count beside them. Future days are never counted.
 - **Reading entries move a book's current page.** A book counts as completed only when you confirm it.
+- Unfinished tasks from earlier days wait under **Still open from before** until you do, move or delete them.
+- A goal's percentage is the share of its steps that are done.
 - Daily entries open on 1 January of the tracker year, which you can change in Settings.
 
 ## Grades and GPA
@@ -77,6 +87,10 @@ Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
 | `src/lib/stats.ts` | Every total, rate and trend |
 | `src/lib/grades.ts` | Course percentages and GPA estimates |
 | `src/lib/opportunities.ts` | Opportunity views, sorting and deadlines |
+| `src/lib/year.ts` | The year's totals, streak, weeks and life balance |
+| `src/lib/goals.ts` | Goal progress |
+| `src/lib/planner.ts` | Daily tasks and written reviews |
+| `src/lib/areas.ts` | The seven parts of life and their colours |
 | `src/lib/calendar.ts` | Collects calendar entries from every section |
 | `src/lib/reports.ts` | Every number in the reviews and their charts |
 | `src/lib/csv.ts` | Spreadsheet exports |

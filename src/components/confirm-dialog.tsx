@@ -29,9 +29,9 @@ export function ConfirmDialog({ title, children, confirmLabel, busy, onConfirm, 
         e.preventDefault();
         if (!busy) onCancel();
       }}
-      className="w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-6 text-ink"
+      className="w-[calc(100%-2rem)] max-w-md rounded-3xl border border-line bg-surface p-6 text-ink"
     >
-      <h2 id={titleId} className="text-xl font-bold">{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       <div className="my-4 space-y-3">{children}</div>
       <div className="flex flex-wrap justify-end gap-3">
         <button className="btn" onClick={onCancel} disabled={busy}>Cancel</button>

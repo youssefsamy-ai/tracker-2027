@@ -6,8 +6,8 @@ import "./globals.css";
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
-  title: "2027 Personal Tracker",
-  description: "A private, local-first personal dashboard.",
+  title: { default: "2027 | My Year of Growth", template: "%s | 2027 | My Year of Growth" },
+  description: "A private vision board and life planner that stays on this device.",
   manifest: `${base}/manifest.webmanifest`,
   robots: { index: false, follow: false },
 };
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef2f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1b20" },
+    { media: "(prefers-color-scheme: light)", color: "#f5edf3" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1023" },
   ],
 };
 
@@ -27,7 +27,7 @@ const csp = [
 ].join("; ");
 
 // Runs before first paint so a dark theme never flashes light.
-const themeScript = `(()=>{let t;try{t=localStorage.getItem("tracker-2027-theme")}catch{}document.documentElement.dataset.theme=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"})()`;
+const themeScript = `(()=>{let t;try{t=localStorage.getItem("tracker-2027-theme")}catch{}document.documentElement.dataset.theme=t==="light"||(t==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches)?"light":"dark"})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="space-y-4">
       <h1>Page not found</h1>
-      <Link className="btn btn-primary" href="/">Go to Overview</Link>
+      <Link className="btn btn-primary" href="/">Go home</Link>
     </div>
   );
 }

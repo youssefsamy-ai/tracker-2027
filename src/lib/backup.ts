@@ -39,6 +39,13 @@ const migrations: Record<number, (data: Record<string, unknown>) => Record<strin
       : data.courses,
   }),
   3: (data) => data, // Only adds learningItems.completedDate, which defaults to empty.
+  // Adds goals, the day planner, written reviews and affirmations.
+  4: (data) => ({
+    ...data, goals: [], plannerTasks: [], reviews: [], affirmations: [],
+    settings: Array.isArray(data.settings)
+      ? data.settings.map((s: Record<string, unknown>) => ({ ...s, theme: s.theme === "system" ? "dark" : s.theme }))
+      : data.settings,
+  }),
 };
 
 const allTables = () => TABLES.map((name) => db.table<AnyRecord, string>(name));

@@ -23,6 +23,10 @@ const minimal: { [T in Exclude<TableName, "settings">]: NewRecord<T> } = {
   runs: { date: "2027-01-01" },
   dentalAppointments: { date: "2027-01-01" },
   calendarEvents: { title: "Test", date: "2027-01-01" },
+  goals: { title: "Test", area: "deen" },
+  plannerTasks: { title: "Test", date: "2027-01-01" },
+  reviews: { id: "week-2027-01-04", kind: "week", start: "2027-01-04" },
+  affirmations: { text: "Test" },
 };
 
 async function fillEveryTable() {

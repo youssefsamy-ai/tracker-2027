@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ItemsEditor, LinkList, linksField } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card, NumberInput, PageLoading, Progress, Row, TextInput } from "@/components/ui";
+import { AreaHead, Card, NumberInput, PageLoading, Progress, Row, TextInput } from "@/components/ui";
 import { addDays, addMonths, formatDate, monthDates, monthOf, relativeDay, type DateStr } from "@/lib/dates";
 import { saveAcademic, updateRecord } from "@/lib/db";
 import { byTerm, courseGrade, estimateGpa } from "@/lib/grades";
@@ -123,7 +123,7 @@ function GradeLine({ course, assessments }: { course: Course; assessments: Asses
     <div className="space-y-2">
       {grade.percent !== null && (
         <p>
-          <span className="text-2xl font-bold tabular-nums">{number(grade.percent)}%</span>{" "}
+          <span className="figure">{number(grade.percent)}%</span>{" "}
           <span className="text-muted">so far, across {number(grade.covered)}% of the course weight</span>
         </p>
       )}
@@ -311,7 +311,7 @@ export function AcademicsPage() {
 
   return (
     <div className="space-y-6">
-      <h1>Academics</h1>
+      <AreaHead area="academics">An A in both CS1 and CS2 opens the door to declaring Computer Science.</AreaHead>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {priority.map(({ name, course }) => course ? <CourseCard key={name} course={course} assessments={assessments} onEdit={() => form.edit(course)} /> : (
           <Card key={name} title={name}>
@@ -323,7 +323,7 @@ export function AcademicsPage() {
       <Declaration settings={day.settings} today={day.today} />
       <StudyPlan day={day} courses={all.filter((c) => !c.archived)} tasks={tasks} assessments={assessments} />
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <h2 className="text-xl">Other courses</h2>
+        <h2>Other courses</h2>
         <button className="btn" onClick={() => add()}><Plus size={18} aria-hidden /> Add course</button>
       </div>
       {others.length ? <div className="grid items-start gap-6 lg:grid-cols-2">{others.map((c) => <CourseCard key={c.id} course={c} assessments={assessments} onEdit={() => form.edit(c)} />)}</div> : <p className="text-muted">No other current courses.</p>}

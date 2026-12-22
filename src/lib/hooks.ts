@@ -23,6 +23,9 @@ function watchClock(notify: () => void) {
 /** Today on the user's clock, rolling over at midnight. null in the prebuilt HTML. */
 export const useToday = () => useSyncExternalStore(watchClock, () => localDate(), () => null);
 
+/** "09:05" on the user's clock. null in the prebuilt HTML. */
+export const useClock = () => useSyncExternalStore(watchClock, () => new Date().toTimeString().slice(0, 5), () => null);
+
 export type Day = {
   settings: Settings;
   today: DateStr;

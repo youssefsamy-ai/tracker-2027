@@ -40,6 +40,15 @@ export function measures(data: BackupData, logs: Logs, settings: Settings, today
   const within = <T extends { date: DateStr }>(rows: T[], dates: DateStr[]) => rows.filter((r) => r.date >= dates[0]! && r.date <= dates.at(-1)!);
   const count = (days: (string | null)[], dates: DateStr[]) => days.filter((d) => d && d >= dates[0]! && d <= dates.at(-1)!).length;
 
+  add("My days", "tasks", "Planned tasks completed", "tasks", (dates) => ({ value: count(data.plannerTasks.filter((t) => t.done).map((t) => t.doneDate), dates), note: "" }));
+  const average = (id: string, label: string, unit: string, of: (l: DailyLog) => number | null) =>
+    add("My days", id, label, unit, (dates) => {
+      const values = logged(dates, of);
+      return { value: values.length ? sum(values) / values.length : null, note: `across ${plural(values.length, "recorded day")}` };
+    });
+  const logged = (dates: DateStr[], of: (l: DailyLog) => number | null) => dates.flatMap((d) => { const l = logs.get(d); return (l && of(l)) ?? []; });
+  average("sleep", "Average sleep", "hours", (l) => l.sleepHours);
+  average("energy", "Average energy", "out of 10", (l) => l.energy);
   add("Worship", "fajr", "Fajr on time", "days", (dates) => {
     const c = prayerCounts(logs, dates, today, ["fajr"]);
     return { value: c.unrecorded === c.total ? null : c.onTime, note: `${c.total - c.unrecorded} of ${plural(c.total, "day")} recorded` };
@@ -55,7 +64,6 @@ export function measures(data: BackupData, logs: Logs, settings: Settings, today
       return { value: s.rate === null ? null : s.rate * 100, note: `${s.done} of ${s.recorded} recorded` };
     });
   }
-  const logged = (dates: DateStr[], of: (l: DailyLog) => number | null) => dates.flatMap((d) => { const l = logs.get(d); return (l && of(l)) ?? []; });
   add("Worship", "quran-pages", "Quran pages", "pages", (dates) => {
     const pages = logged(dates, (l) => l.quranPages);
     return { value: pages.length ? sum(pages) : null, note: `from ${plural(pages.length, "day")} with a page count` };

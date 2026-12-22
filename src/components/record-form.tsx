@@ -174,10 +174,10 @@ export function RecordForm<T extends TableName>({ spec, record, initial, onClose
         e.preventDefault();
         if (!busy) close();
       }}
-      className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-surface text-ink"
+      className="max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-xl rounded-3xl border border-line bg-surface text-ink"
     >
       <form onSubmit={submit} noValidate>
-        <h2 id={`${uid}--heading`} className="px-5 pt-5 text-xl font-bold sm:px-6">{record ? `Edit ${spec.noun}` : `Add ${spec.noun}`}</h2>
+        <h2 id={`${uid}--heading`} className="px-5 pt-5 sm:px-6">{record ? `Edit ${spec.noun}` : `Add ${spec.noun}`}</h2>
         <div className="grid gap-4 p-5 sm:grid-cols-2 sm:px-6">
           {spec.fields.filter((f) => !f.more).map(showField)}
           {spec.fields.some((f) => f.more) && (

@@ -8,7 +8,7 @@ import { daysBetween } from "./dates";
  * Changing a shape? Bump SCHEMA_VERSION, add a Dexie version in db.ts and add the
  * matching step to `migrations` in backup.ts so older backups still import.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** Plain wording for any rule without its own message. */
 z.config({
@@ -44,6 +44,12 @@ export const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
 const prayer = z
   .strictObject({ status: z.enum(["onTime", "late", "missed"]).nullable().default(null), note: text })
   .default({ status: null, note: "" });
+
+/** The seven parts of life on the wheel. Ids are stored, so never rename one. */
+export const AREA_IDS = ["academics", "career", "deen", "health", "mental", "personal", "finance"] as const;
+export type AreaId = (typeof AREA_IDS)[number];
+const area = z.enum(AREA_IDS);
+const time = z.union([z.literal(""), z.iso.time({ precision: -1 })]).default("");
 
 export const DEFAULT_SELF_CARE = [
   { id: "skincare", label: "Skincare routine", archived: false },
@@ -83,9 +89,11 @@ export const settingsSchema = z
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     appName: z.string().trim().min(1, "Enter a name for the app").max(40).default("2027"),
+    tagline: z.string().trim().max(60).default("My Year of Growth"),
+    vision: z.string().trim().max(300).default("I'm building a disciplined, knowledgeable, healthy, and balanced life."),
     displayName: z.string().trim().max(60).default(""),
     year: z.number("Enter a year").int().min(2000, "Enter a year from 2000 to 2100").max(2100, "Enter a year from 2000 to 2100").default(2027),
-    theme: z.enum(["system", "light", "dark"]).default("system"),
+    theme: z.enum(["system", "light", "dark"]).default("dark"),
     weekStart: z.number().int().min(0).max(6).default(1),
     screenTimeTarget: z.number().int("Enter whole minutes").min(0).max(1440, "A day has 1,440 minutes").nullable().default(null),
     gymWeeklyTarget: z.number().int("Enter a whole number").min(1).max(14).nullable().default(null),
@@ -159,6 +167,10 @@ export const schemas = {
       financeNote: text,
       selfCare: z.record(id, z.boolean()).default({}),
       reflection: text,
+      energy: z.number().int("Enter a whole number").min(1).max(10).nullable().default(null),
+      sleepHours: amount.max(24, "A day has 24 hours").nullable().default(null),
+      mood: z.enum(["great", "good", "okay", "low", "hard"]).nullable().default(null),
+      journal: text,
     })
     .refine((log) => log.id === log.date, { path: ["id"], message: "A daily log id must match its date" }),
 
@@ -372,9 +384,53 @@ export const schemas = {
     title,
     date,
     endDate: optDate,
-    time: z.union([z.literal(""), z.iso.time({ precision: -1 })]).default(""),
+    time,
     notes: text,
   }),
+
+  goals: z.strictObject({
+    ...base,
+    title,
+    area,
+    description: text,
+    milestones: z
+      .array(z.strictObject({ id, title: z.string().trim().min(1, "Every step needs a name").max(300), done: flag, doneDate: optDate }))
+      .default([]),
+    /** Set only when the user says the whole goal is complete. */
+    completedDate: optDate,
+    archived: flag,
+  }),
+  /** The user's own plan for a day. Study, research and training items stay in their sections. */
+  plannerTasks: z.strictObject({
+    ...base,
+    title,
+    date,
+    part: z.enum(["morning", "afternoon", "evening"]).default("morning"),
+    time,
+    priority,
+    goalId: ref,
+    /** Used when there is no goal to take it from. */
+    area: area.nullable().default(null),
+    done: flag,
+    doneDate: optDate,
+    notes: text,
+  }),
+  /** One per week or month, named by its first day. */
+  reviews: z
+    .strictObject({
+      ...base,
+      kind: z.enum(["week", "month"]),
+      start: date,
+      achievements: text,
+      struggles: text,
+      learned: text,
+      improve: text,
+      priorities: z.array(z.string().max(300)).max(3).default([]),
+      journal: text,
+    })
+    .refine((r) => r.id === `${r.kind}-${r.start}`, { path: ["id"], message: "A review id must match its period" }),
+  /** Favourites and lines the user wrote. The built-in ones live in affirmations.ts. */
+  affirmations: z.strictObject({ ...base, text: title }),
 } as const;
 
 export type TableName = keyof typeof schemas;
@@ -402,4 +458,8 @@ export const TABLE_LABELS: Record<TableName, string> = {
   runs: "Runs",
   dentalAppointments: "Dental appointments",
   calendarEvents: "Calendar events",
+  goals: "Goals",
+  plannerTasks: "Planner tasks",
+  reviews: "Reviews",
+  affirmations: "Affirmations",
 };

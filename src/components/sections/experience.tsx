@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { LinkList, linksField } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card } from "@/components/ui";
+import { Card, CareerLink } from "@/components/ui";
 import { formatDate, type DateStr } from "@/lib/dates";
 import { useRows } from "@/lib/hooks";
 import type { Rec } from "@/lib/schema";
@@ -89,6 +89,7 @@ export function ExperiencePage() {
 
   return (
     <div className="space-y-6">
+      <CareerLink />
       <h1>Experience Log</h1>
       <p className="max-w-prose text-muted">What you&apos;ve applied to and taken part in. Opportunities you&apos;re still considering belong in Opportunities.</p>
       <div className="flex flex-wrap gap-2">

@@ -4,12 +4,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Bars } from "@/components/trend-chart";
-import { Card, Progress } from "@/components/ui";
+import { Card, Progress, TextInput } from "@/components/ui";
 import type { BackupData } from "@/lib/backup";
 import { addDays, addMonths, clampDate, dateRange, daysBetween, formatDate, monthDates, monthOf, startOfWeek, yearMonths, type DateStr } from "@/lib/dates";
 import { courseGrade, estimateGpa } from "@/lib/grades";
+import { goalProgress } from "@/lib/goals";
 import type { Day } from "@/lib/hooks";
+import { reportError } from "@/lib/notify";
 import { OPPORTUNITY_STATUS } from "@/lib/opportunities";
+import { updateReview, type ReviewChange } from "@/lib/planner";
 import { finished, measurePoints, measures, outcomes, reflections, shortDate, withUnit, type Result } from "@/lib/reports";
 import { prayerCounts, weekDates, type Logs } from "@/lib/stats";
 import { Counts } from "./worship";
@@ -27,10 +30,10 @@ function periodDates(period: Period, date: DateStr, year: number, weekStart: num
   return weekDates(date, weekStart).filter((d) => d.startsWith(`${year}-`));
 }
 
-export function Review({ period, day, data, logs }: Props & { period: Period }) {
+export function Review({ period, initial, day, data, logs }: Props & { period: Period; initial?: DateStr }) {
   const { settings, today } = day;
   const { year, weekStart } = settings;
-  const [chosen, setDate] = useState<DateStr>(day.max);
+  const [chosen, setDate] = useState<DateStr>(initial ?? day.max);
   const [first, last] = [`${year}-01-01`, `${year}-12-31`];
   const date = clampDate(chosen, first, last);
   const dates = periodDates(period, date, year, weekStart);
@@ -48,14 +51,77 @@ export function Review({ period, day, data, logs }: Props & { period: Period }) 
             <button className="btn px-2.5" aria-label={`Next ${period}`} disabled={end >= last} onClick={() => move(1)}><ChevronRight size={20} aria-hidden /></button>
           </>
         )}
-        <h2 aria-live="polite" className="text-xl">{heading}</h2>
+        <h2 aria-live="polite" className="ml-1 text-2xl sm:text-3xl">{heading}</h2>
         <p className="text-sm text-muted">{elapsed === 0 ? "Hasn't started yet" : elapsed < dates.length ? `${elapsed} of ${dates.length} days so far` : `${dates.length} days`}</p>
       </div>
+      {period !== "year" && start <= today && <Written key={start} kind={period} dates={weekKey(period, date, weekStart)} data={data} />}
       {elapsed > 0 && <Numbers period={period} day={day} data={data} logs={logs} dates={dates} />}
       <Finished data={data} logs={logs} dates={dates} period={period} />
+      <Unfinished data={data} dates={dates} today={today} />
+      {period !== "week" && <GoalStanding data={data} dates={dates} />}
       {period !== "week" && <Standing day={day} data={data} dates={dates} />}
       {elapsed === 0 && <p className="max-w-prose text-muted">Totals appear here once the period begins. Days without an entry are never counted against you.</p>}
     </div>
+  );
+}
+
+/** The full week, even where it reaches outside the year, so one review never has two names. */
+const weekKey = (period: "week" | "month", date: DateStr, weekStart: number) => (period === "week" ? weekDates(date, weekStart) : monthDates(monthOf(date)));
+
+const QUESTIONS = {
+  achievements: "What were my biggest achievements this week?",
+  struggles: "What did I struggle with?",
+  learned: "What did I learn?",
+  improve: "What should I improve next week?",
+} as const;
+const ORDINAL = ["First", "Second", "Third"];
+
+/** The part only I can fill in. */
+function Written({ kind, dates, data }: { kind: "week" | "month"; dates: DateStr[]; data: BackupData }) {
+  // Found by date, so changing the first day of the week never hides something already written.
+  const review = data.reviews.find((r) => r.kind === kind && dates.includes(r.start));
+  const start = review?.start ?? dates[0]!;
+  const save = (change: ReviewChange) => void updateReview(kind, start, change).catch(reportError);
+  if (kind === "month") {
+    return <Card title="In my own words"><TextInput label="How was this month? What do I want to carry into the next one?" rows={7} value={review?.journal ?? ""} onSave={(journal) => save({ journal })} /></Card>;
+  }
+  const three = [0, 1, 2].map((i) => review?.priorities[i] ?? "");
+  return (
+    <Card title="In my own words">
+      <div className="grid gap-x-8 gap-y-2 lg:grid-cols-2">
+        {(Object.keys(QUESTIONS) as (keyof typeof QUESTIONS)[]).map((key) => <TextInput key={key} label={QUESTIONS[key]} rows={3} value={review?.[key] ?? ""} onSave={(text) => save({ [key]: text })} />)}
+      </div>
+      <fieldset className="mt-6">
+        <legend className="font-serif text-lg">What are my three most important priorities for next week?</legend>
+        <div className="grid gap-x-6 sm:grid-cols-3">{three.map((value, i) => <TextInput key={i} label={ORDINAL[i]!} max={300} value={value} onSave={(text) => save({ priorities: three.map((t, j) => (j === i ? text : t)) })} />)}</div>
+      </fieldset>
+    </Card>
+  );
+}
+
+function Unfinished({ data, dates, today }: { data: BackupData; dates: DateStr[]; today: DateStr }) {
+  const open = data.plannerTasks.filter((t) => !t.done && t.date >= dates[0]! && t.date <= dates.at(-1)! && t.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+  if (!open.length) return null;
+  return (
+    <Card title="Still open" action={<Link href="/today/" className="link">Open my day</Link>}>
+      <ul>{open.map((t) => <li key={t.id} className="flex justify-between gap-4 border-b border-line py-2 last:border-b-0"><span className="min-w-0 break-words">{t.title}</span><span className="shrink-0 text-muted">{shortDate(t.date)}</span></li>)}</ul>
+    </Card>
+  );
+}
+
+function GoalStanding({ data, dates }: { data: BackupData; dates: DateStr[] }) {
+  const goals = data.goals.filter((g) => !g.archived);
+  if (!goals.length) return null;
+  return (
+    <Card title="Goals" action={<Link href="/goals/" className="link">All goals</Link>}>
+      <ul className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
+        {goals.map((g) => {
+          const p = goalProgress(g);
+          const now = g.milestones.filter((m) => m.doneDate && dates.includes(m.doneDate)).length;
+          return <li key={g.id}><Progress label={g.title} value={p.value} max={1} text={g.completedDate ? "Complete" : `${p.done} of ${p.total}`} />{now > 0 && <p className="mt-1 text-sm text-muted">{now} {now === 1 ? "step" : "steps"} completed in this period</p>}</li>;
+        })}
+      </ul>
+    </Card>
   );
 }
 
@@ -76,7 +142,7 @@ function Numbers({ period, day, data, logs, dates }: Props & { period: Period; d
 
   return (
     <>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Fajr"><Counts counts={prayerCounts(logs, dates, today, ["fajr"])} /></Card>
         <Card title="All five prayers"><Counts counts={prayerCounts(logs, dates, today)} /></Card>
         {period === "month" && <div className="lg:col-span-2"><Card title="Books this month"><Progress label="Completed" value={books} max={settings.booksMonthlyTarget} /></Card></div>}
@@ -89,7 +155,7 @@ function Numbers({ period, day, data, logs, dates }: Props & { period: Period; d
           <Bars key={shown.id} points={measurePoints(shown, periods)} unit={shown.unit} />
         </Card>
       )}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         {groups.map((g) => (
           <Card key={g} title={g}>
             <dl>
@@ -118,14 +184,14 @@ function Finished({ data, logs, dates, period }: { data: BackupData; logs: Logs;
   const notes = period === "year" ? [] : reflections(logs, dates);
   if (!groups.length && !notes.length) return null;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       {groups.length > 0 && (
         <Card title="Finished">
           <div className="space-y-4">{groups.map((g) => <div key={g.label}><h3 className="text-sm text-muted">{g.label}</h3><ul className="mt-1 space-y-1">{g.items.map((item, i) => <li key={i} className="break-words">{item}</li>)}</ul></div>)}</div>
         </Card>
       )}
       {notes.length > 0 && (
-        <Card title="Reflections">
+        <Card title="Daily reflections">
           <dl className="space-y-3">{notes.map((n) => <div key={n.date}><dt className="text-sm text-muted">{formatDate(n.date, { weekday: "short", day: "numeric", month: "short" })}</dt><dd className="break-words whitespace-pre-wrap">{n.text}</dd></div>)}</dl>
         </Card>
       )}
@@ -141,7 +207,7 @@ function Standing({ day, data, dates }: { day: Day; data: BackupData; dates: Dat
   const { applied, byStatus } = outcomes(data, dates);
   const line = (label: string, value: string) => <div key={label} className="flex justify-between gap-4 border-b border-line py-2.5 last:border-b-0"><dt className="min-w-0 break-words">{label}</dt><dd className="shrink-0 font-medium tabular-nums">{value}</dd></div>;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Card title="Academics today">
         <dl>
           {line("Official GPA", settings.academic.officialGpa?.toFixed(2) ?? "Not entered")}

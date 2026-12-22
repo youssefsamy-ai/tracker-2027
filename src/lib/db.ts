@@ -63,6 +63,23 @@ db.version(4).upgrade(async (tx) => {
   await tx.table("meta").delete("undoImport");
 });
 
+// Version 5 adds goals, the day planner, written reviews and affirmations. Nothing existing is removed.
+// "Match my device" was the old default theme; the plum theme replaces it and can be changed back in Settings.
+db.version(5).stores({ goals: "id", plannerTasks: "id, date, goalId", reviews: "id", affirmations: "id" }).upgrade(async (tx) => {
+  await tx.table("settings").toCollection().modify((s: Partial<Settings>) => {
+    s.tagline ??= defaultSettings.tagline;
+    s.vision ??= defaultSettings.vision;
+    if (s.theme === "system") s.theme = "dark";
+  });
+  await tx.table("dailyLogs").toCollection().modify((log: Record<string, unknown>) => {
+    log.energy ??= null;
+    log.sleepHours ??= null;
+    log.mood ??= null;
+    log.journal ??= "";
+  });
+  await tx.table("meta").delete("undoImport");
+});
+
 type Managed = "id" | "createdAt" | "updatedAt";
 export type NewRecord<T extends TableName> = Partial<Omit<Rec<T>, Managed>> & { id?: string };
 
@@ -109,6 +126,7 @@ const LINKS: Partial<Record<TableName, { table: TableName; key: string; action: 
     { table: "researchTasks", key: "projectId", action: "delete" },
   ],
   books: [{ table: "readingLogs", key: "bookId", action: "unlink" }],
+  goals: [{ table: "plannerTasks", key: "goalId", action: "unlink" }],
 };
 
 export async function deleteRecord(name: TableName, id: string): Promise<void> {

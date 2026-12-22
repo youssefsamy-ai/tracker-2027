@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { ItemsEditor } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card, DayNav, HabitRow, NotStarted, NumberInput, PageLoading, Progress, Row, saveDay } from "@/components/ui";
+import { AreaHead, Card, DayNav, HabitRow, NotStarted, NumberInput, PageLoading, Progress, Row, saveDay } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
+import { updateRecord } from "@/lib/db";
 import { useDay, useLogs, useRows, type Day } from "@/lib/hooks";
+import { reportError } from "@/lib/notify";
 import type { Rec } from "@/lib/schema";
 import { countCompleted, pace, weekDates, type Logs } from "@/lib/stats";
 import { HabitReport } from "./habit-report";
@@ -68,11 +70,14 @@ export function DayMovement({ day }: { day: Day }) {
   const runs = useRows("runs").filter((r) => r.date === day.date);
   const gym = useRecordForm(gymSpec(day));
   const run = useRecordForm(runSpec(day));
+  const tick = (table: "gymSessions" | "runs", r: { id: string; completed: boolean }, name: string) => (
+    <label className="grid size-11 shrink-0 cursor-pointer place-items-center"><input type="checkbox" className="check" aria-label={`${name}: completed`} checked={r.completed} onChange={(e) => void updateRecord(table, r.id, { completed: e.target.checked }).catch(reportError)} /></label>
+  );
   return (
     <div>
       <ul>
-        {sessions.map((s) => <RecordRow key={s.id} title={s.workout || "Gym session"} detail={gymDetail(s)} onEdit={() => gym.edit(s)} />)}
-        {runs.map((r) => <RecordRow key={r.id} title={runTitle(r)} detail={runDetail(r)} onEdit={() => run.edit(r)} />)}
+        {sessions.map((s) => <RecordRow key={s.id} title={s.workout || "Gym session"} detail={gymDetail(s)} onEdit={() => gym.edit(s)} lead={tick("gymSessions", s, s.workout || "Gym session")} />)}
+        {runs.map((r) => <RecordRow key={r.id} title={runTitle(r)} detail={runDetail(r)} onEdit={() => run.edit(r)} lead={tick("runs", r, runTitle(r))} />)}
       </ul>
       <div className="flex flex-wrap gap-2 py-2">
         <button className="btn" onClick={() => gym.add({ date: day.date, completed: true })}><Plus size={18} aria-hidden /> Gym session</button>
@@ -141,7 +146,7 @@ function FitnessContent({ day }: { day: Day }) {
   const fresh = { date: day.date, completed: day.open };
   return (
     <div className="space-y-6">
-      <h1>Fitness</h1>
+      <AreaHead area="health">Gym, runs and creatine.</AreaHead>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card title="Week"><WeekFitness day={day} /></Card>
         {day.open ? (

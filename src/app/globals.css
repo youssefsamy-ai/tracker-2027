@@ -1,36 +1,63 @@
 @import "tailwindcss";
 
-/* Cool stone neutrals with one accent: the teal of Egyptian faience. */
+/* Evening plum and aubergine, dusty rose for what matters, lavender beside it, gold only for milestones. */
 :root {
   color-scheme: light;
-  --ground: #eef2f3;
-  --surface: #ffffff;
-  --ink: #15262c;
-  --muted: #4e636b;
-  --line: #d0dadd;
-  --field: #74898f;
-  --accent: #0b6670;
+  --ground: #f5edf3;
+  --surface: #fffafc;
+  --raised: #f6eaf2;
+  --ink: #2b1733;
+  --muted: #69526f;
+  --line: #e3d3df;
+  --field: #8d7596;
+  --accent: #8f3b66;
   --accent-ink: #ffffff;
-  --accent-soft: #d9ecee;
+  --accent-soft: #f2dde9;
+  --lavender: #7355a5;
+  --gold: #82600f;
   --danger: #a1322b;
+  --glow-a: rgb(222 170 205 / 0.45);
+  --glow-b: rgb(190 170 228 / 0.4);
+  --shade: rgb(82 40 92 / 0.08);
+  --area-academics: #a07a10;
+  --area-career: #4a66c0;
+  --area-deen: #0f8f77;
+  --area-health: #a8431f;
+  --area-mental: #7d50bd;
+  --area-personal: #6f8f18;
+  --area-finance: #a83270;
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --ground: #0f1b20;
-  --surface: #17272d;
-  --ink: #e4edef;
-  --muted: #9fb3ba;
-  --line: #2c4048;
-  --field: #758d95;
-  --accent: #6cc7cd;
-  --accent-ink: #08252a;
-  --accent-soft: #1d3f45;
-  --danger: #f2958d;
+  --ground: #1b1023;
+  --surface: #2a1c35;
+  --raised: #362544;
+  --ink: #f7ede8;
+  --muted: #c2aeca;
+  --line: #432f50;
+  --field: #8f77a0;
+  --accent: #e9a6c2;
+  --accent-ink: #2b1233;
+  --accent-soft: #472f52;
+  --lavender: #c0a9ea;
+  --gold: #dcb96f;
+  --danger: #f6a39c;
+  --glow-a: rgb(142 68 128 / 0.42);
+  --glow-b: rgb(96 58 140 / 0.42);
+  --shade: rgb(8 2 14 / 0.32);
+  --area-academics: #b8923a;
+  --area-career: #7288dd;
+  --area-deen: #2fa08a;
+  --area-health: #cf6f55;
+  --area-mental: #a77de0;
+  --area-personal: #7a9a2e;
+  --area-finance: #c9588f;
 }
 
 @theme inline {
   --color-ground: var(--ground);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -38,36 +65,62 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-lavender: var(--lavender);
+  --color-gold: var(--gold);
   --color-danger: var(--danger);
   --font-sans: "Figtree Variable", system-ui, sans-serif;
+  /* Serifs already on each device, so nothing is fetched from another site. */
+  --font-serif: "Sitka Display", "New York", ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
 }
 
 @layer base {
   body { @apply bg-ground font-sans text-ink antialiased; }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(60rem 42rem at 102% 88%, var(--glow-a), transparent 70%),
+      radial-gradient(48rem 36rem at 12% -8%, var(--glow-b), transparent 70%);
+  }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  h1 { @apply text-3xl font-bold tracking-tight text-balance; }
-  h2 { @apply text-lg font-semibold; }
+  h1 { @apply font-serif text-4xl leading-tight text-balance sm:text-5xl; }
+  h2 { @apply font-serif text-xl leading-snug sm:text-2xl; }
+  h1 em, h2 em { @apply text-accent; }
   dialog { @apply m-auto; }
-  dialog::backdrop { background: rgb(8 20 24 / 0.55); }
+  dialog::backdrop { background: rgb(18 6 26 / 0.7); }
 }
 
 @layer components {
+  .card { @apply rounded-3xl border border-line bg-surface; box-shadow: 0 18px 40px -24px var(--shade); }
   /* Stands alone, so it needs a comfortable tap area. */
   .link { @apply inline-block py-1.5 underline underline-offset-4; }
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-field px-4 py-2 font-medium hover:bg-accent-soft disabled:opacity-60; }
-  .btn-primary { @apply border-accent bg-accent text-accent-ink hover:bg-accent hover:opacity-90; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-field/60 bg-raised px-4 py-2 font-medium transition-colors hover:border-field hover:bg-accent-soft disabled:opacity-60; }
+  .btn-primary { @apply border-transparent bg-accent text-accent-ink hover:border-transparent hover:bg-accent hover:brightness-110; }
+  [data-theme="dark"] .btn-primary { background-image: linear-gradient(100deg, #efb1c8, #c9aeea); }
   .btn-danger { @apply border-danger text-danger; }
-  .field { @apply min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2 text-base text-ink; }
+  .chip { @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm transition-colors hover:border-field aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold; }
+  .field { @apply min-h-11 w-full rounded-xl border border-field bg-ground/40 px-3 py-2 text-base text-ink; }
   .field[aria-invalid="true"] { @apply border-danger; }
+  .field::placeholder { color: var(--muted); opacity: 1; }
+  select.field option { background: var(--surface); color: var(--ink); }
+  .check { @apply grid size-6 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-2 border-field transition-colors hover:border-accent checked:border-accent checked:bg-accent; }
+  .check:checked::after { content: ""; width: 0.65rem; height: 0.35rem; border: solid var(--accent-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); }
+  @media (forced-colors: active) { .check { appearance: auto; } }
+  .slider { @apply h-11 w-full cursor-pointer; accent-color: var(--accent); }
+  .figure { @apply font-serif text-3xl tabular-nums; }
+  .tab { @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted; }
+  .tab[aria-current="page"], .tab[data-active="true"] { @apply font-semibold text-accent; }
+
+  .petal { transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 260ms; }
+  a:hover > .petal, a:focus-visible > .petal { transform: translate(var(--dx), var(--dy)); filter: brightness(1.12); }
+  .wheel a { outline: none; }
+  .wheel a:focus-visible .petal-shape { stroke: var(--ink); }
+  /* The one entrance in the app: the year opens. */
+  .bloom { transform-origin: center; animation: bloom 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes bloom { from { opacity: 0; transform: rotate(-24deg) scale(0.55); } }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
-
-@layer components {
-  .tab { @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted; }
-  .tab[aria-current="page"], .tab[data-active="true"] { @apply font-semibold text-accent; }
+  *, *::before { transition: none !important; animation: none !important; }
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { MonthCalendar } from "@/components/month-calendar";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card, DayNav, HabitRow, MonthNav, NotStarted, PageLoading, saveDay, SummaryLine } from "@/components/ui";
+import { AreaHead, Card, DayNav, HabitRow, MonthNav, NotStarted, PageLoading, saveDay, SummaryLine } from "@/components/ui";
 import { formatDate, monthDates, monthOf, relativeDay } from "@/lib/dates";
 import { useDay, useLogs, useRows, type Day } from "@/lib/hooks";
 import type { Rec } from "@/lib/schema";
@@ -45,7 +45,7 @@ export function DentalSummary({ day }: { day: Day }) {
   return (
     <div className="space-y-2">
       {due && (
-        <p><span className="block text-2xl font-bold tracking-tight">Due {relativeDay(today, due)}</span><span className="text-muted">{formatDate(due)}, {settings.dentalIntervalMonths} months after your last cleaning</span></p>
+        <p><span className="block font-serif text-2xl">Due {relativeDay(today, due)}</span><span className="text-muted">{formatDate(due)}, {settings.dentalIntervalMonths} months after your last cleaning</span></p>
       )}
       {next && <p>Appointment you added: {formatDate(next.date)}, {relativeDay(today, next.date)}.</p>}
     </div>
@@ -71,7 +71,7 @@ function SelfCareContent({ day }: { day: Day }) {
   const detail = (c: Rec<"dentalAppointments">) => [c.completed ? "Done" : c.date >= today ? "Planned" : "Not marked as done", c.provider, c.notes].filter(Boolean).join(", ");
   return (
     <div className="space-y-6">
-      <h1>Self-care</h1>
+      <AreaHead area="personal">Small routines, and a reminder for the dentist.</AreaHead>
       {!day.open ? <NotStarted year={settings.year} /> : (
         <Card title={formatDate(date, { weekday: "long", day: "numeric", month: "long" })} action={<DayNav day={day} />}>
           <SelfCareRows day={day} logs={logs} />

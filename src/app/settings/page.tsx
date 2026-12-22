@@ -3,7 +3,7 @@ import { CsvPanel } from "@/components/csv-panel";
 import { DataPanel } from "@/components/data-panel";
 import { SettingsPanel } from "@/components/settings-panel";
 
-export const metadata: Metadata = { title: "Settings & Data | 2027 Personal Tracker" };
+export const metadata: Metadata = { title: "Settings & Data" };
 
 export default function Page() {
   return (

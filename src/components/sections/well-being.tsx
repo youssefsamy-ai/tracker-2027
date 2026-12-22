@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
 import { TrendChart } from "@/components/trend-chart";
-import { Card, DayNav, NotStarted, NumberInput, PageLoading, Progress, Row, saveDay, SummaryLine, TextInput } from "@/components/ui";
+import { AreaHead, Card, DayNav, NotStarted, NumberInput, PageLoading, Progress, Row, saveDay, SummaryLine, TextInput } from "@/components/ui";
 import { deleteReading, saveReading } from "@/lib/daily";
 import { formatDate, monthDates, monthOf, yearMonths } from "@/lib/dates";
 import { createRecord, updateRecord } from "@/lib/db";
@@ -176,7 +176,7 @@ function WellBeingContent({ day }: { day: Day }) {
 
   return (
     <div className="space-y-6">
-      <h1>Mental Well-being</h1>
+      <AreaHead area="mental">Less screen time, more pages.</AreaHead>
       {!day.open ? <NotStarted year={settings.year} /> : (
         <Card title={formatDate(date, { weekday: "long", day: "numeric", month: "long" })} action={<DayNav day={day} />}>
           <div className="grid gap-x-10 gap-y-4 lg:grid-cols-2">

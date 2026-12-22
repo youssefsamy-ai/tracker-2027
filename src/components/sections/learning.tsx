@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ExternalLink } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
 import { TrendChart } from "@/components/trend-chart";
-import { Card, PageLoading, Progress } from "@/components/ui";
+import { Card, CareerLink, PageLoading, Progress } from "@/components/ui";
 import { formatDate, relativeDay } from "@/lib/dates";
 import { createRecord, updateRecord } from "@/lib/db";
 import { useDay, useRows, type Day } from "@/lib/hooks";
@@ -159,5 +159,5 @@ export function LearningTracker({ track, day }: { track: Track; day: Day }) {
 export function SkillsPage() {
   const day = useDay();
   if (!day) return <PageLoading />;
-  return <div className="space-y-6"><h1>Skills &amp; Learning</h1><LearningTracker track="skills" day={day} /></div>;
+  return <div className="space-y-6"><CareerLink /><h1>Skills &amp; Learning</h1><LearningTracker track="skills" day={day} /></div>;
 }

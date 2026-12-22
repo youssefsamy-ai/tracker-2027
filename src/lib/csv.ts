@@ -7,13 +7,14 @@ type Cell = string | number | null;
 type Row = Record<string, unknown>;
 
 /** Fields that hold one of the app's own fixed values, such as "notApplied". */
-const FIXED = ["kind", "type", "format", "track", "priority", "deadlineKind", "status"];
+const FIXED = ["kind", "type", "format", "track", "priority", "deadlineKind", "status", "area", "part", "mood"];
 const REFS: Record<string, { table: CsvTable; name: string; label: string }> = {
   courseId: { table: "courses", name: "name", label: "Course" },
   learningItemId: { table: "learningItems", name: "title", label: "Resource" },
   opportunityId: { table: "opportunities", name: "name", label: "Opportunity" },
   projectId: { table: "researchProjects", name: "title", label: "Project" },
   bookId: { table: "books", name: "title", label: "Book" },
+  goalId: { table: "goals", name: "title", label: "Goal" },
 };
 
 /** "notApplied" becomes "Not applied". */

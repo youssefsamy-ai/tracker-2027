@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Card, Choice, DayNav, HabitRow, MonthNav, NotStarted, NumberInput, PageLoading, Row, saveDay, SummaryLine, TextInput } from "@/components/ui";
+import { AreaHead, Card, Choice, DayNav, HabitRow, MonthNav, NotStarted, NumberInput, PageLoading, Row, saveDay, SummaryLine, TextInput } from "@/components/ui";
 import { HabitLegend, habitMark, MonthCalendar } from "@/components/month-calendar";
 import { dateRange, formatDate, monthDates, monthOf, type DateStr } from "@/lib/dates";
 import { useDay, useLogs, type Day } from "@/lib/hooks";
@@ -105,7 +105,7 @@ export function WorshipPage() {
 
   return (
     <div className="space-y-6">
-      <h1>Islamic Practice</h1>
+      <AreaHead area="deen">Prayer, Quran and, in its month, Ramadan.</AreaHead>
       {!day.open ? <NotStarted year={settings.year} /> : (
         <Card title={formatDate(date, { weekday: "long", day: "numeric", month: "long" })} action={<DayNav day={day} />}>
           <div className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
@@ -145,7 +145,7 @@ export function WorshipPage() {
           <div className="space-y-6">
             <div>
               <h3 className="mb-1 text-lg font-semibold">Fajr on time</h3>
-              <p className="text-2xl font-bold tabular-nums">{elapsed ? `${fajr.onTime} of ${elapsed} days` : "This month hasn't started"}</p>
+              <p className="font-serif text-3xl tabular-nums">{elapsed ? `${fajr.onTime} of ${elapsed} days` : "This month hasn't started"}</p>
               {elapsed > 0 && <div className="mt-3"><Counts counts={fajr} /></div>}
             </div>
             <div className="border-t border-line pt-5">

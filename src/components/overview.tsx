@@ -5,10 +5,9 @@ import Link from "next/link";
 import { formatDate, localDate, monthDates, monthOf, yearMonths, yearStatus, type DateStr } from "@/lib/dates";
 import { getMeta } from "@/lib/db";
 import { LAST_BACKUP_KEY } from "@/lib/download";
-import { useDay, useLogs, type Day } from "@/lib/hooks";
+import type { Day } from "@/lib/hooks";
 import { CARDS, orderedCards, PRAYERS, type CardId, type Settings } from "@/lib/schema";
 import { activeSteps, habitSummary, quranMet, summarize, upTo, weekDates, withinScreenTarget, type Logs, type Prayer } from "@/lib/stats";
-import { CheckIn } from "./check-in";
 import { AcademicPriorities } from "./sections/academics";
 import { WeekFitness } from "./sections/fitness";
 import { UpcomingOpportunities } from "./sections/opportunities";
@@ -16,13 +15,7 @@ import { ResearchNext } from "./sections/research";
 import { DentalSummary } from "./sections/self-care";
 import { CurrentBooks } from "./sections/well-being";
 import { isRamadan } from "./sections/worship";
-import { Card, PageLoading, SummaryLine } from "./ui";
-
-function greeting(hour: number) {
-  if (hour >= 4 && hour < 12) return "Good morning";
-  if (hour >= 12 && hour < 18) return "Good afternoon";
-  return "Good evening";
-}
+import { Card, SummaryLine } from "./ui";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -90,7 +83,7 @@ function ScreenWeek({ day, logs }: { day: Day; logs: Logs }) {
   const average = minutes.length ? Math.round(minutes.reduce((a, b) => a + b, 0) / minutes.length) : null;
   return (
     <div>
-      <p className="text-2xl font-bold tracking-tight">{average === null ? "Nothing recorded this week" : `${average} minutes a day`}</p>
+      <p className="font-serif text-2xl">{average === null ? "Nothing recorded this week" : `${average} minutes a day`}</p>
       <p className="mt-1 text-muted">
         {average !== null && `Average of ${plural(minutes.length, "recorded day")} this week. `}
         {settings.screenTimeTarget === null
@@ -126,11 +119,9 @@ function Setup({ settings }: { settings: Settings }) {
   );
 }
 
-export function Overview() {
-  const day = useDay();
-  const logs = useLogs();
-  if (!day) return <PageLoading />;
-  const { settings, today } = day;
+/** Everything coming up, in the order chosen in Settings. */
+export function OverviewCards({ day, logs }: { day: Day; logs: Logs }) {
+  const { settings } = day;
 
   const cards: Record<CardId, React.ReactNode> = {
     academics: <Card title={CARDS.academics}><AcademicPriorities day={day} /></Card>,
@@ -146,17 +137,10 @@ export function Overview() {
   };
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1>{greeting(new Date().getHours())}{settings.displayName && `, ${settings.displayName}`}</h1>
-        <p className="mt-1 text-lg text-muted">{formatDate(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-      </header>
-      <CheckIn day={day} logs={logs} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-flow-dense gap-6 lg:grid-cols-2 [&>*>section]:h-full">
         {orderedCards(settings.cards).filter((c) => c.visible).map((c) => (
           <div key={c.id} className={c.id === "year" || c.id === "month" ? "lg:col-span-2" : ""}>{cards[c.id]}</div>
         ))}
       </div>
-    </div>
   );
 }

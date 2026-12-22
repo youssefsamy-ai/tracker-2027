@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, DayNav, HabitRow, NotStarted, PageLoading, saveDay, TextInput } from "@/components/ui";
+import { AreaHead, Card, DayNav, HabitRow, NotStarted, PageLoading, saveDay, TextInput } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
 import { useDay, useLogs, type Day } from "@/lib/hooks";
 import type { Logs } from "@/lib/stats";
@@ -25,7 +25,7 @@ export function FinancePage() {
   if (!day) return <PageLoading />;
   return (
     <div className="space-y-6">
-      <h1>Finance</h1>
+      <AreaHead area="finance">A daily note that everything is recorded, and what I&apos;m learning about money.</AreaHead>
       {!day.open ? <NotStarted year={day.settings.year} /> : (
         <Card title={formatDate(day.date, { weekday: "long", day: "numeric", month: "long" })} action={<DayNav day={day} />}>
           <FinanceRow day={day} logs={logs} />

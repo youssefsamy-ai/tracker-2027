@@ -13,7 +13,6 @@ import { useAllRows, useDay, type Day } from "@/lib/hooks";
 import { habits, shortDate, type Habit } from "@/lib/reports";
 import { hrefOf } from "@/lib/sections";
 import { weekDates, type Logs } from "@/lib/stats";
-import { Review, type Period } from "./review";
 
 const eventSpec: FormSpec<"calendarEvents"> = {
   table: "calendarEvents",
@@ -77,7 +76,7 @@ function CalendarView({ day, data, logs }: { day: Day; data: BackupData; logs: L
 
   return (
     <div className="space-y-6">
-      <Card title="Calendar" action={<button className="btn" onClick={() => form.add({ date })}><Plus size={18} aria-hidden /> Add event</button>}>
+      <Card title="What's on" action={<button className="btn" onClick={() => form.add({ date })}><Plus size={18} aria-hidden /> Add event</button>}>
         <div className="flex flex-wrap items-center gap-2">
           <select className="field w-auto!" aria-label="Calendar view" value={view} onChange={(e) => setView(e.target.value as View)}>
             <option value="day">Day</option><option value="week">Week</option><option value="month">Month</option>
@@ -178,23 +177,10 @@ function MonthGrid({ date, setDate, entries, weekStart, today, markOf }: {
   );
 }
 
-const PAGES = { calendar: "Calendar", week: "Weekly review", month: "Monthly review", year: "Yearly review" } as const;
-
 export function CalendarPage() {
   const day = useDay();
   const data = useAllRows();
-  const [page, setPage] = useState<"calendar" | Period>("calendar");
   if (!day || !data) return <PageLoading />;
   const logs: Logs = new Map(data.dailyLogs.map((l) => [l.date, l]));
-  return (
-    <div className="space-y-6">
-      <h1>Calendar &amp; Reports</h1>
-      <div role="group" aria-label="View" className="grid grid-cols-2 gap-2 sm:flex">
-        {(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((p) => (
-          <button key={p} className={`btn ${p === page ? "btn-primary" : ""}`} aria-pressed={p === page} onClick={() => setPage(p)}>{PAGES[p]}</button>
-        ))}
-      </div>
-      {page === "calendar" ? <CalendarView day={day} data={data} logs={logs} /> : <Review key={page} period={page} day={day} data={data} logs={logs} />}
-    </div>
-  );
+  return <div className="space-y-6"><h1>Calendar</h1><CalendarView day={day} data={data} logs={logs} /></div>;
 }

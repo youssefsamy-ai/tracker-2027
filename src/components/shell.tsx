@@ -6,35 +6,48 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useSettings } from "@/lib/hooks";
 import { clearError, useErrorMessage } from "@/lib/notify";
-import { hrefOf, SECTIONS, type Section } from "@/lib/sections";
+import { hrefOf, LIFE, PLAN, SETTINGS, type NavItem, type Section } from "@/lib/sections";
 import { ServiceWorker } from "./service-worker";
 
-const MOBILE = ["", "islamic-practice", "academics", "opportunities"].map((slug) => SECTIONS.find((s) => s.slug === slug)!);
-const MOBILE_LABELS: Record<string, string> = { "islamic-practice": "Worship" };
+const MOBILE = ["", "today", "goals", "my-2027"].map((slug) => PLAN.find((s) => s.slug === slug)!);
 
 function useIsActive() {
   const path = usePathname().replace(/\/$/, "");
   return (section: Section) => path === (section.slug ? `/${section.slug}` : "");
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavItems({ items, nested, onNavigate }: { items: NavItem[]; nested?: boolean; onNavigate?: () => void }) {
   const isActive = useIsActive();
   return (
-    <ul className="space-y-0.5">
-      {SECTIONS.map((section) => (
-        <li key={section.slug}>
+    <ul className={nested ? "my-0.5 ml-6 border-l border-line pl-2" : "space-y-0.5"}>
+      {items.map((item) => (
+        <li key={item.slug}>
           <Link
-            href={hrefOf(section.slug)}
+            href={hrefOf(item.slug)}
             onClick={onNavigate}
-            aria-current={isActive(section) ? "page" : undefined}
-            className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted hover:bg-accent-soft hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+            aria-current={isActive(item) ? "page" : undefined}
+            className="flex min-h-11 items-center gap-3 rounded-full px-3.5 text-muted transition-colors hover:bg-accent-soft hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:min-h-10"
           >
-            <section.icon size={19} aria-hidden />
-            {section.label}
+            {!nested && <item.icon size={18} aria-hidden />}
+            {item.label}
           </Link>
+          {item.children && [item, ...item.children].some(isActive) && <NavItems items={item.children} nested onNavigate={onNavigate} />}
         </li>
       ))}
     </ul>
+  );
+}
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <div className="space-y-5">
+      <NavItems items={PLAN} onNavigate={onNavigate} />
+      <div>
+        <p className="mb-1 px-3.5 font-serif text-muted italic">Parts of my life</p>
+        <NavItems items={LIFE} onNavigate={onNavigate} />
+      </div>
+      <NavItems items={[SETTINGS]} onNavigate={onNavigate} />
+    </div>
   );
 }
 
@@ -73,12 +86,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 hidden w-64 overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:block">
-        <p className="mb-4 truncate px-3 text-2xl font-bold tracking-tight">{name}</p>
+      <aside className="fixed inset-y-0 left-0 hidden w-64 overflow-y-auto border-r border-line bg-surface/60 px-3 py-6 lg:block">
+        <p className="mb-6 px-3.5 font-serif"><span className="block truncate text-3xl">{name}</span><span className="block text-accent italic">{settings?.tagline}</span></p>
         <nav aria-label="Main"><NavLinks /></nav>
       </aside>
 
-      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pt-6 pb-28 outline-none sm:px-8 lg:ml-64 lg:pt-10 lg:pb-12">
+      <main id="main" tabIndex={-1} className="px-4 pt-6 pb-28 outline-none sm:px-8 lg:ml-64 lg:pt-10 lg:pb-16 [&>*]:mx-auto [&>*]:max-w-6xl">
         {children}
       </main>
 
@@ -88,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <li key={section.slug}>
               <Link href={hrefOf(section.slug)} aria-current={isActive(section) ? "page" : undefined} className="tab">
                 <section.icon size={21} aria-hidden />
-                {MOBILE_LABELS[section.slug] ?? section.label}
+                {section.label}
               </Link>
             </li>
           ))}
@@ -105,11 +118,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ref={menu}
         aria-label="All sections"
         onClick={(e) => e.target === e.currentTarget && menu.current?.close()}
-        className="mb-0 max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-surface text-ink lg:hidden"
+        className="mb-0 max-h-[85dvh] w-full max-w-none rounded-t-3xl bg-surface text-ink lg:hidden"
       >
         <div className="p-4 pb-8">
           <div className="mb-2 flex items-center justify-between pl-3">
-            <p className="text-xl font-bold">{name}</p>
+            <p className="font-serif text-2xl">{name} <span className="text-accent italic">{settings?.tagline}</span></p>
             <button className="btn border-transparent px-3" aria-label="Close menu" onClick={() => menu.current?.close()}>
               <X size={20} aria-hidden />
             </button>

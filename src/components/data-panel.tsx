@@ -75,8 +75,8 @@ export function DataPanel() {
   const conflicts = review ? total(review.plan, "conflicts") : 0;
 
   return (
-    <section id="data" aria-labelledby="data-heading" className="scroll-mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <h2 id="data-heading" className="text-xl font-bold">Backup and restore</h2>
+    <section id="data" aria-labelledby="data-heading" className="card scroll-mt-6 p-5 sm:p-6">
+      <h2 id="data-heading" >Backup and restore</h2>
       <p className="mt-2 max-w-prose">
         Your records live only in this browser on this device. They don&apos;t sync, and clearing site data deletes them.
         Export a backup regularly, and use it to move to another device.

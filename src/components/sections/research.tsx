@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink, ItemsEditor, LinkList, linksField } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card, PageLoading } from "@/components/ui";
+import { Card, CareerLink, PageLoading } from "@/components/ui";
 import { formatDate, relativeDay, type DateStr } from "@/lib/dates";
 import { updateRecord } from "@/lib/db";
 import { useDay, useRows, type Day } from "@/lib/hooks";
@@ -180,6 +180,7 @@ export function ResearchPage() {
   const shown = closed ? all.filter((p) => !isOpen(p)) : open;
   return (
     <div className="space-y-6">
+      <CareerLink />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Research</h1>
         <button className="btn btn-primary" onClick={() => form.add({ status: "exploring" })}><Plus size={18} aria-hidden /> Add project</button>

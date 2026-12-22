@@ -5,7 +5,7 @@ import { dentalStatus } from "./stats";
 
 export const KINDS = {
   academics: "Academics", opportunities: "Opportunities", research: "Research",
-  fitness: "Fitness", "self-care": "Dental", personal: "Personal",
+  fitness: "Physical Health", "self-care": "Dental", today: "My day", personal: "Personal",
 } as const;
 /** Except for "personal", each kind is also the address of the section that owns the record. */
 export type Kind = keyof typeof KINDS;
@@ -60,6 +60,8 @@ export function calendarEntries(data: BackupData, settings: Settings, today: Dat
   for (const d of data.dentalAppointments) add("self-care", d.id, d.date, "Dental cleaning", d.completed ? "Done" : "Date you entered", d.completed);
   const { due, next } = dentalStatus(data.dentalAppointments, settings.dentalIntervalMonths, today);
   if (due && !next) add("self-care", "dental-due", due, "Dental cleaning due", "Reminder only, nothing is booked");
+
+  for (const t of data.plannerTasks) add("today", t.id, t.date, t.title, data.goals.find((g) => g.id === t.goalId)?.title ?? "", t.done, { time: t.time });
 
   for (const e of data.calendarEvents) add("personal", e.id, e.date, e.title, e.notes, false, { end: e.endDate && e.endDate > e.date ? e.endDate : e.date, time: e.time, event: e });
 

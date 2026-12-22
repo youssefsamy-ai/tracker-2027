@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink, ItemsEditor, LinkList, linksField } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
-import { Card, PageLoading } from "@/components/ui";
+import { Card, CareerLink, PageLoading } from "@/components/ui";
 import { addDays, addMonths, daysBetween, formatDate, monthDates, monthOf, relativeDay, startOfWeek, type DateStr, type MonthStr } from "@/lib/dates";
 import { createRecord, updateRecord } from "@/lib/db";
 import { useDay, useRows, type Day } from "@/lib/hooks";
@@ -148,6 +148,7 @@ function Content({ day, all, filters, setFilters }: { day: Day; all: Opportunity
 
   return (
     <div className="space-y-6">
+      <CareerLink />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>Opportunities</h1>
         <button className="btn btn-primary" onClick={() => form.add({ type: "other", deadlineKind: "date", status: "notApplied" })}><Plus size={18} aria-hidden /> Add opportunity</button>
@@ -166,7 +167,7 @@ function Content({ day, all, filters, setFilters }: { day: Day; all: Opportunity
       </div>
       {month && <DeadlineCalendar month={month} setMonth={setMonth} list={filtered} today={today} weekStart={settings.weekStart} />}
       {shown.length > 0 && (
-        <ul className="rounded-2xl border border-line bg-surface px-4 py-1 sm:px-6">
+        <ul className="card px-4 py-1 sm:px-6">
           {shown.map((o) => (
             <RecordRow key={o.id} title={o.name} onEdit={() => form.edit(o)}
               detail={

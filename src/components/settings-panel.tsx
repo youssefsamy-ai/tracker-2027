@@ -13,7 +13,7 @@ type Errors = Partial<Record<string, string>>;
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <fieldset className="border-t border-line pt-6">
-      <legend className="float-left mb-1 w-full text-lg font-semibold">{title}</legend>
+      <legend className="float-left mb-1 w-full font-serif text-2xl">{title}</legend>
       <div className="clear-both space-y-4">
         {note && <p className="max-w-prose text-muted">{note}</p>}
         {children}
@@ -99,7 +99,7 @@ function SettingsForm({ initial, onStatus }: { initial: Settings; onStatus: (tex
       {error(key)}
     </div>
   );
-  const textField = (key: "appName" | "displayName" | "creatineUnit" | "financeAppName", label: string, hint?: string) =>
+  const textField = (key: "appName" | "tagline" | "vision" | "displayName" | "creatineUnit" | "financeAppName", label: string, hint?: string) =>
     field(key, label, <input className="field" value={draft[key] ?? ""} onChange={(e) => set(key, e.target.value)} {...describe(key, hint)} />, hint);
   const numberField = (
     key: "year" | "screenTimeTarget" | "gymWeeklyTarget" | "runWeeklyTarget" | "booksMonthlyTarget" | "quranDailyPages" | "studyWeeklyHours" | "learningWeeklyHours" | "gpaTarget" | "dentalIntervalMonths",
@@ -133,6 +133,7 @@ function SettingsForm({ initial, onStatus }: { initial: Settings; onStatus: (tex
         <div className={grid}>
           {textField("displayName", "Your name", "Used only in the greeting.")}
           {textField("appName", "App name")}
+          {textField("tagline", "Line under the name", "Shown in the centre of the wheel.")}
           {field("theme", "Theme", (
             <select className="field" value={draft.theme ?? "system"} onChange={(e) => set("theme", e.target.value as Settings["theme"])} {...describe("theme")}>
               <option value="system">Match my device</option>
@@ -147,9 +148,10 @@ function SettingsForm({ initial, onStatus }: { initial: Settings; onStatus: (tex
           ))}
           {numberField("year", "Tracker year", "Views and summaries cover this year only.")}
         </div>
+        {textField("vision", "My vision for the year", "Opens your yearly page.")}
       </Group>
 
-      <Group title="Overview cards" note="Your daily check-in always comes first. Choose what appears below it, and in what order.">
+      <Group title="What's next" note="Choose which cards appear under What's next on your yearly page, and in what order.">
         <ul>
           {cards.map((card, i) => (
             <li key={card.id} className="flex items-center gap-2 border-b border-line py-1 last:border-b-0">
