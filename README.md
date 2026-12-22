@@ -3,8 +3,7 @@
 A private, local-first dashboard for one year of study, growth, worship, health and habits.
 There is no account, server, analytics or advertising.
 
-**Status:** phase 2 of 5. The daily check-in, Islamic Practice, Mental Well-being, Fitness, Finance
-and Self-care sections work, along with settings and backups. Sections that aren't built yet say so in the app.
+**Status:** phase 3 of 5. Every section works except Calendar & Reports, which says so in the app.
 
 ## Run it
 
@@ -26,6 +25,12 @@ You need [Node.js](https://nodejs.org) 22.12 or newer.
 - **Rates use recorded entries only** and show the count beside them. Future days are never counted.
 - **Reading entries move a book's current page.** A book counts as completed only when you confirm it.
 - Daily entries open on 1 January of the tracker year, which you can change in Settings.
+
+## Grades and GPA
+
+- A course percentage appears once its weights total 100%. It averages the components scored so far and never predicts a final grade.
+- The app ships without grade points. Enter AUC's official ones in Settings to get a GPA estimate.
+- If you enter an official GPA, tick "My official GPA already includes this course" on the courses it covers, so they aren't counted twice.
 
 ## Your data
 
@@ -59,6 +64,8 @@ Next.js static export, TypeScript, Tailwind CSS, Dexie (IndexedDB) and Zod.
 | `src/lib/backup.ts` | Export, import, undo and version upgrades |
 | `src/lib/daily.ts` | Changes to daily records and reading entries |
 | `src/lib/stats.ts` | Every total, rate and trend |
+| `src/lib/grades.ts` | Course percentages and GPA estimates |
+| `src/lib/opportunities.ts` | Opportunity views, sorting and deadlines |
 | `src/components/record-form.tsx` | One add, edit and delete form for all record types |
 | `src/lib/dates.ts` | Time-zone-safe calendar dates |
 | `src/lib/sections.ts` | Navigation |

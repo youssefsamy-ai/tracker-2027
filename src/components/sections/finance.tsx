@@ -4,6 +4,7 @@ import { Card, DayNav, HabitRow, NotStarted, PageLoading, saveDay, TextInput } f
 import { formatDate } from "@/lib/dates";
 import { useDay, useLogs, type Day } from "@/lib/hooks";
 import type { Logs } from "@/lib/stats";
+import { LearningTracker } from "./learning";
 import { HabitReport } from "./habit-report";
 
 export function FinanceRow({ day, logs }: { day: Day; logs: Logs }) {
@@ -32,9 +33,7 @@ export function FinancePage() {
         </Card>
       )}
       <HabitReport title="Recording habit" day={day} logs={logs} pick={(l) => l.financeLogged} />
-      <Card title="Trading and investing study">
-        <p className="max-w-prose text-muted">This learning tracker isn&apos;t built yet. It&apos;s planned for phase 3, together with Skills &amp; Learning.</p>
-      </Card>
+      <LearningTracker track="finance" day={day} />
     </div>
   );
 }

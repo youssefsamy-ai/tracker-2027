@@ -8,7 +8,17 @@ import { daysBetween } from "./dates";
  * Changing a shape? Bump SCHEMA_VERSION, add a Dexie version in db.ts and add the
  * matching step to `migrations` in backup.ts so older backups still import.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+/** Plain wording for any rule without its own message. */
+z.config({
+  customError: (issue) => {
+    if (issue.code === "too_big") return issue.origin === "string" ? `Use ${issue.maximum} characters or fewer` : `Enter ${issue.maximum} or less`;
+    if (issue.code === "too_small" && issue.origin !== "string") return issue.inclusive ? `Enter ${issue.minimum} or more` : `Enter more than ${issue.minimum}`;
+    if (issue.code === "invalid_type" && issue.expected === "int") return "Enter a whole number";
+    return undefined;
+  },
+});
 
 const id = z.string().min(1).max(100);
 const date = z.iso.date("Enter a valid date");
@@ -44,6 +54,9 @@ export const DEFAULT_SELF_CARE = [
 
 /** Overview cards in their default order. Ids are stored, so never rename one. */
 export const CARDS = {
+  academics: "Academic priorities",
+  opportunities: "Upcoming opportunities",
+  research: "Research next steps",
   fitness: "This week's fitness",
   reading: "Reading",
   screen: "Screen time",
@@ -98,6 +111,16 @@ export const settingsSchema = z
       .array(z.strictObject({ id, label: z.string().trim().min(1, "Every step needs a name").max(80), archived: z.boolean() }))
       .refine((steps) => new Set(steps.map((s) => s.id)).size === steps.length, "Each step must be unique")
       .default(DEFAULT_SELF_CARE),
+    /** Entered by the user from official AUC sources. */
+    academic: z
+      .strictObject({
+        officialGpa: z.number().min(0).max(10).nullable().default(null),
+        officialCredits: z.number().min(0).max(1000).nullable().default(null),
+        declarationReviewed: flag,
+        declarationDeadline: optDate,
+        declarationNotes: text,
+      })
+      .prefault({}),
     cards: z.array(z.strictObject({ id, visible: z.boolean() })).default(DEFAULT_CARDS),
   })
   .superRefine((s, ctx) => {
@@ -145,12 +168,23 @@ export const schemas = {
     code: text,
     term: text,
     instructor: text,
-    isMajorRequirement: flag,
+    /** The two courses that decide the Computer Science declaration. */
+    requirement: z.enum(["CS1", "CS2"]).nullable().default(null),
     targetGrade: z.string().max(5).default("A"),
     currentGrade: text,
     finalGrade: text,
     credits: optAmount,
-    components: z.array(z.strictObject({ id, name: title, weight: percent })).default([]),
+    /** The official GPA already covers this course, so estimates must not add it again. */
+    inOfficialGpa: flag,
+    components: z
+      .array(z.strictObject({
+        id,
+        name: z.string().trim().min(1, "Every component needs a name").max(300),
+        weight: z.number("Every component needs a weight").min(0, "Weights can't be negative").max(100, "A weight can't be over 100%"),
+        /** points: total earned over total possible. equal: average of each percentage. */
+        combine: z.enum(["points", "equal"]).default("points"),
+      }))
+      .default([]),
     links,
     notes: text,
     archived: flag,
@@ -271,7 +305,7 @@ export const schemas = {
     department: text,
     contact: text,
     question: text,
-    papers: z.array(z.strictObject({ id, title, authors: text, link: text, notes: text })).default([]),
+    papers: z.array(z.strictObject({ id, title: z.string().trim().min(1, "Every paper needs a title").max(300), authors: text, link: text, notes: text })).default([]),
     literatureStatus: text,
     experimentNotes: text,
     links,

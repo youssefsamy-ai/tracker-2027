@@ -29,6 +29,15 @@ const dataSchema = z.strictObject(
  */
 const migrations: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
   1: (data) => data, // Only adds settings.cards, which the schema fills with its default.
+  2: (data) => ({
+    ...data, // settings.academic gets its default. Courses swap one flag for a named requirement.
+    courses: Array.isArray(data.courses)
+      ? data.courses.map((course: Record<string, unknown>) => {
+          const { isMajorRequirement: _old, ...rest } = course;
+          return rest;
+        })
+      : data.courses,
+  }),
 };
 
 const allTables = () => TABLES.map((name) => db.table<AnyRecord, string>(name));

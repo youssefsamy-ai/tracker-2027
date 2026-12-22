@@ -1,8 +1,9 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ItemsEditor } from "@/components/items-editor";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
 import { Card, DayNav, HabitRow, NotStarted, NumberInput, PageLoading, Progress, Row, saveDay } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
@@ -12,26 +13,6 @@ import { countCompleted, pace, weekDates, type Logs } from "@/lib/stats";
 import { HabitReport } from "./habit-report";
 
 type Exercise = Rec<"gymSessions">["exercises"][number];
-
-function ExerciseEditor({ value, onChange }: { value: unknown; onChange: (value: unknown) => void }) {
-  const list = (value as Exercise[] | undefined) ?? [];
-  const change = (i: number, patch: Partial<Exercise>) => onChange(list.map((e, j) => (j === i ? { ...e, ...patch } : e)));
-  return (
-    <div className="space-y-3">
-      {list.map((exercise, i) => (
-        <div key={exercise.id} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
-          <input className="field col-span-3" aria-label={`Exercise ${i + 1} name`} placeholder="Exercise" value={exercise.name} onChange={(e) => change(i, { name: e.target.value })} />
-          <button type="button" className="btn px-3" aria-label={`Remove ${exercise.name || `exercise ${i + 1}`}`} onClick={() => onChange(list.filter((_, j) => j !== i))}><Trash2 size={18} aria-hidden /></button>
-          {(["sets", "reps", "weight"] as const).map((key) => (
-            <input key={key} className="field" type="number" min={0} step="any" inputMode="decimal" aria-label={`Exercise ${i + 1} ${key}`} placeholder={key[0]!.toUpperCase() + key.slice(1)}
-              value={exercise[key] ?? ""} onChange={(e) => change(i, { [key]: e.target.value === "" ? null : e.target.valueAsNumber })} />
-          ))}
-        </div>
-      ))}
-      <button type="button" className="btn" onClick={() => onChange([...list, { id: crypto.randomUUID(), name: "", sets: null, reps: null, weight: null }])}><Plus size={18} aria-hidden /> Add exercise</button>
-    </div>
-  );
-}
 
 /** Sessions may be planned ahead, but can't be completed before they happen. */
 export const checkSession = (day: Day, noun: string) => (draft: Record<string, unknown>) => {
@@ -54,7 +35,10 @@ const gymSpec = (day: Day): FormSpec<"gymSessions"> => ({
     { key: "date", label: "Date", type: "date", required: true },
     { key: "minutes", label: "Minutes", type: "number" },
     { key: "completed", label: "Completed", type: "checkbox" },
-    { key: "exercises", label: "Exercises", type: "custom", render: (value, onChange) => <ExerciseEditor value={value} onChange={onChange} /> },
+    { key: "exercises", label: "Exercises", type: "custom", render: (value, onChange) => (
+      <ItemsEditor noun="exercise" value={value} onChange={onChange} blank={() => ({ id: crypto.randomUUID(), name: "", sets: null, reps: null, weight: null })}
+        columns={[{ key: "name", label: "Exercise", wide: true }, { key: "sets", label: "Sets", type: "number" }, { key: "reps", label: "Reps", type: "number" }, { key: "weight", label: "Weight", type: "number" }]} />
+    ) },
     { key: "notes", label: "Notes", type: "textarea" },
   ],
 });

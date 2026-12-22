@@ -3,8 +3,9 @@
 Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
 
 The automated tests cover dates in several time zones, validation, settings, backup round trips for
-every table, merge choices, undo, failed imports, damaged files, upgrades from version 1, daily records,
-rates, weekly runs, pace, reading progress and dental dates.
+every table, merge choices, undo, failed imports, damaged files, upgrades from versions 1 and 2, daily records,
+rates, weekly runs, pace, reading progress, dental dates, course grades, GPA estimates, opportunity views
+and what happens to linked records after a delete.
 
 ## Check by hand (`npm run build`, then `npm run preview`)
 
@@ -24,3 +25,8 @@ has separate storage. Before the tracker year starts, set the year to the curren
 - [ ] Gym sessions, runs, books, reading entries and dental cleanings can be added, edited and deleted
 - [ ] Weekly runs follow the week-start setting, and planned runs don't count
 - [ ] Overview cards can be hidden and reordered
+- [ ] Courses, assessments and study items can be added, edited and deleted, and weights over 100% are refused
+- [ ] The GPA estimate stays hidden until grade points and credits are entered
+- [ ] Ticking Applied sets today's date, which can be edited, and never sets an outcome
+- [ ] Opportunity views, filters, sorting, archive and the deadline calendar work
+- [ ] Learning resources and sessions, experiences, applications, research projects, meetings and tasks can be added, edited and deleted

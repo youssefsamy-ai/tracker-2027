@@ -9,7 +9,10 @@ import { useDay, useLogs, type Day } from "@/lib/hooks";
 import { CARDS, orderedCards, PRAYERS, type CardId, type Settings } from "@/lib/schema";
 import { activeSteps, habitSummary, quranMet, summarize, upTo, weekDates, withinScreenTarget, type Logs, type Prayer } from "@/lib/stats";
 import { CheckIn } from "./check-in";
+import { AcademicPriorities } from "./sections/academics";
 import { WeekFitness } from "./sections/fitness";
+import { UpcomingOpportunities } from "./sections/opportunities";
+import { ResearchNext } from "./sections/research";
 import { DentalSummary } from "./sections/self-care";
 import { CurrentBooks } from "./sections/well-being";
 import { isRamadan } from "./sections/worship";
@@ -130,6 +133,9 @@ export function Overview() {
   const { settings, today } = day;
 
   const cards: Record<CardId, React.ReactNode> = {
+    academics: <Card title={CARDS.academics}><AcademicPriorities day={day} /></Card>,
+    opportunities: <Card title={CARDS.opportunities}><UpcomingOpportunities day={day} /></Card>,
+    research: <Card title={CARDS.research}><ResearchNext day={day} /></Card>,
     fitness: <Card title={CARDS.fitness}><WeekFitness day={day} /></Card>,
     reading: <Card title={CARDS.reading}><CurrentBooks day={day} /></Card>,
     screen: <Card title={CARDS.screen}><ScreenWeek day={day} logs={logs} /></Card>,

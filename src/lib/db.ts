@@ -40,6 +40,21 @@ db.version(2).upgrade(async (tx) => {
   await tx.table("meta").delete("undoImport");
 });
 
+// Version 3 adds academic details and three Overview cards, which lead because they carry deadlines.
+db.version(3).upgrade(async (tx) => {
+  await tx.table("settings").toCollection().modify((s: Partial<Settings>) => {
+    s.academic ??= defaultSettings.academic;
+    const saved = s.cards ?? [];
+    s.cards = [...DEFAULT_CARDS.filter((c) => !saved.some((old) => old.id === c.id)), ...saved];
+  });
+  await tx.table("courses").toCollection().modify((course: Record<string, unknown>) => {
+    delete course.isMajorRequirement;
+    course.requirement ??= null;
+    course.inOfficialGpa ??= false;
+  });
+  await tx.table("meta").delete("undoImport");
+});
+
 type Managed = "id" | "createdAt" | "updatedAt";
 export type NewRecord<T extends TableName> = Partial<Omit<Rec<T>, Managed>> & { id?: string };
 
@@ -69,7 +84,36 @@ export async function updateRecord<T extends TableName>(
   });
 }
 
-export const deleteRecord = (name: TableName, id: string) => tableOf(name).delete(id);
+/** What happens to records that point at a deleted one: they go too, or only lose the link. */
+const LINKS: Partial<Record<TableName, { table: TableName; key: string; action: "delete" | "unlink" }[]>> = {
+  courses: [
+    { table: "assessments", key: "courseId", action: "delete" },
+    { table: "studyTasks", key: "courseId", action: "unlink" },
+  ],
+  learningItems: [{ table: "learningSessions", key: "learningItemId", action: "delete" }],
+  opportunities: [
+    { table: "learningItems", key: "opportunityId", action: "unlink" },
+    { table: "applications", key: "opportunityId", action: "unlink" },
+    { table: "experiences", key: "opportunityId", action: "unlink" },
+  ],
+  researchProjects: [
+    { table: "researchMeetings", key: "projectId", action: "delete" },
+    { table: "researchTasks", key: "projectId", action: "delete" },
+  ],
+  books: [{ table: "readingLogs", key: "bookId", action: "unlink" }],
+};
+
+export async function deleteRecord(name: TableName, id: string): Promise<void> {
+  const links = LINKS[name] ?? [];
+  await db.transaction("rw", [name, ...links.map((l) => l.table)], async () => {
+    for (const { table, key, action } of links) {
+      const linked = db.table(table).filter((row: Record<string, unknown>) => row[key] === id);
+      if (action === "delete") await linked.delete();
+      else await linked.modify({ [key]: null, updatedAt: new Date().toISOString() });
+    }
+    await db.table(name).delete(id);
+  });
+}
 
 const NEVER = "1970-01-01T00:00:00.000Z";
 export const defaultSettings: Settings = settingsSchema.parse({ id: "settings", createdAt: NEVER, updatedAt: NEVER });
@@ -86,6 +130,9 @@ export async function saveSettings(patch: Partial<Omit<Settings, Managed>>): Pro
     return next;
   });
 }
+
+export const saveAcademic = (patch: Partial<Settings["academic"]>) =>
+  db.transaction("rw", db.settings, async () => saveSettings({ academic: { ...(await getSettings()).academic, ...patch } }));
 
 export async function getMeta<V>(key: string): Promise<V | null> {
   return ((await db.meta.get(key))?.value as V | undefined) ?? null;

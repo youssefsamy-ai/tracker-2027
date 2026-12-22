@@ -6,7 +6,7 @@ import { useState } from "react";
 import { MonthCalendar } from "@/components/month-calendar";
 import { RecordRow, useRecordForm, type FormSpec } from "@/components/record-form";
 import { Card, DayNav, HabitRow, MonthNav, NotStarted, PageLoading, saveDay, SummaryLine } from "@/components/ui";
-import { daysBetween, formatDate, monthDates, monthOf } from "@/lib/dates";
+import { formatDate, monthDates, monthOf, relativeDay } from "@/lib/dates";
 import { useDay, useLogs, useRows, type Day } from "@/lib/hooks";
 import type { Rec } from "@/lib/schema";
 import { activeSteps, dentalStatus, habitSummary, type Logs } from "@/lib/stats";
@@ -38,18 +38,16 @@ const dentalSpec = (day: Day): FormSpec<"dentalAppointments"> => ({
   ],
 });
 
-const inDays = (n: number) => (n === 0 ? "today" : n > 0 ? `in ${n} ${n === 1 ? "day" : "days"}` : `${-n} ${n === -1 ? "day" : "days"} ago`);
-
 export function DentalSummary({ day }: { day: Day }) {
   const { settings, today } = day;
-  const { last, next, due, daysToDue } = dentalStatus(useRows("dentalAppointments"), settings.dentalIntervalMonths, today);
+  const { last, next, due } = dentalStatus(useRows("dentalAppointments"), settings.dentalIntervalMonths, today);
   if (!last && !next) return <p className="text-muted">Add your last cleaning to see when the next is due.</p>;
   return (
     <div className="space-y-2">
-      {due && daysToDue !== null && (
-        <p><span className="block text-2xl font-bold tracking-tight">Due {inDays(daysToDue)}</span><span className="text-muted">{formatDate(due)}, {settings.dentalIntervalMonths} months after your last cleaning</span></p>
+      {due && (
+        <p><span className="block text-2xl font-bold tracking-tight">Due {relativeDay(today, due)}</span><span className="text-muted">{formatDate(due)}, {settings.dentalIntervalMonths} months after your last cleaning</span></p>
       )}
-      {next && <p>Appointment you added: {formatDate(next.date)}, {inDays(daysBetween(today, next.date))}.</p>}
+      {next && <p>Appointment you added: {formatDate(next.date)}, {relativeDay(today, next.date)}.</p>}
     </div>
   );
 }

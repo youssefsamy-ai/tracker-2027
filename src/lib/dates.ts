@@ -50,6 +50,13 @@ export function yearStatus(today: DateStr, year: number): YearStatus {
   return { phase: "during", dayNumber: daysBetween(first, today) + 1, total };
 }
 
+/** "today", "in 3 days", "2 days ago" */
+export function relativeDay(today: DateStr, date: DateStr): string {
+  const n = daysBetween(today, date);
+  const size = `${Math.abs(n)} ${Math.abs(n) === 1 ? "day" : "days"}`;
+  return n === 0 ? "today" : n > 0 ? `in ${size}` : `${size} ago`;
+}
+
 /** "YYYY-MM" */
 export type MonthStr = string;
 

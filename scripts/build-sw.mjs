@@ -29,7 +29,8 @@ const template = await readFile("scripts/sw.template.js", "utf8");
 const hash = createHash("sha256").update(template);
 for (const file of files) hash.update(file).update(await readFile(path.join(out, file)));
 
-const urls = files.map((f) => `${base}/${f.replace(/(^|\/)index\.html$/, "$1").split("/").map(encodeURIComponent).join("/")}`);
+// encodeURI keeps "$" as browsers send it, so the cached address matches the request.
+const urls = files.map((f) => `${base}/${encodeURI(f.replace(/(^|\/)index\.html$/, "$1"))}`);
 await writeFile(
   path.join(out, "sw.js"),
   template
